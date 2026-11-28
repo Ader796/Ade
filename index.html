@@ -140,6 +140,36 @@
     background: var(--gold); color: #20160a; font-weight: 800; font-size: .9rem;
   }
 
+  .addtop { display:flex; gap:8px; margin:0 0 12px; }
+  .addtop button { flex:1; padding:13px 10px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
+  .fab { position:fixed; left:16px; bottom:190px; z-index:60; width:58px; height:58px; border-radius:50%; border:none; background:var(--gold); color:#20160a; font-size:2rem; font-weight:800; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.5); cursor:pointer; }
+  .delbtn { padding:6px 12px; border-radius:8px; font-size:.75rem; background:transparent; color:var(--red); border:1px solid rgba(248,113,113,.4); cursor:pointer; }
+  .delconf { display:flex; gap:6px; align-items:center; margin-top:10px; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); border-radius:10px; padding:8px; font-size:.8rem; }
+  .delconf span { flex:1; }
+  .delconf button { padding:7px 12px; border-radius:8px; border:none; font-family:inherit; font-weight:700; cursor:pointer; }
+  .delconf .yes { background:var(--red); color:#2a0a0a; }
+  .delconf .no { background:var(--card2); color:var(--text); }
+  .delrow { display:flex; margin-top:10px; }
+  .delrow .delbtn { margin-right:auto; }
+  .undobar { position:fixed; left:50%; transform:translateX(-50%); bottom:200px; z-index:98; display:none; align-items:center; gap:12px; background:#2b3558; color:#fff; padding:10px 16px; border-radius:14px; font-size:.85rem; width:max-content; max-width:92vw; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .undobar button { background:var(--gold); color:#20160a; border:none; border-radius:8px; padding:6px 14px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .delfoot { text-align:center; margin:14px 0; }
+  .delfoot button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:10px; padding:8px 14px; font-family:inherit; font-size:.78rem; cursor:pointer; }
+  #addov { position:fixed; inset:0; z-index:97; background:rgba(5,9,20,.8); display:none; align-items:flex-end; justify-content:center; }
+  #addov .sheet { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--card); border-radius:20px 20px 0 0; border:1px solid var(--line); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  #addov h3 { color:var(--gold2); margin-bottom:10px; display:flex; align-items:center; }
+  #addov h3 .x { margin-right:auto; background:transparent; border:none; color:var(--muted); font-size:1.6rem; cursor:pointer; }
+  #addov .tabs { display:flex; gap:6px; margin-bottom:12px; }
+  #addov .tabs div { flex:1; text-align:center; padding:9px; border-radius:10px; border:1px solid var(--line); color:var(--muted); font-size:.88rem; cursor:pointer; }
+  #addov .tabs div.on { background:var(--card2); color:var(--gold2); border-color:var(--gold); font-weight:700; }
+  #addov input[type=text], #addov textarea { width:100%; padding:12px; margin-bottom:8px; font-size:1rem; font-family:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; outline:none; }
+  #addov textarea { min-height:150px; resize:vertical; }
+  #addov .lbl { font-size:.78rem; color:var(--muted); margin:4px 0; }
+  #addov .urow { display:flex; gap:6px; margin-bottom:12px; }
+  #addov .urow button { flex:1; padding:9px; border-radius:10px; background:var(--bg); color:var(--muted); border:1px solid var(--line); font-family:inherit; cursor:pointer; }
+  #addov .urow button.on { background:var(--card2); color:var(--gold2); border-color:var(--gold); font-weight:700; }
+  #addov .go { width:100%; padding:14px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
+  #addov .prev { font-size:.8rem; color:var(--gold2); margin:4px 0 10px; min-height:1.2em; }
   .dock {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
     background: rgba(14,21,38,.92); backdrop-filter: blur(10px);
@@ -230,6 +260,7 @@
     <div class="stat"><div class="num" id="stAll">0</div><div class="lbl">كل الخامات</div></div>
   </div>
 
+  <div class="addtop"><button id="openAdd" type="button">＋ إضافة خامة جديدة</button></div>
   <div class="searchbox"><input id="search" type="search" placeholder="ابحث بالاسم أو الكود…"></div>
   <div class="chips">
     <div class="chip on" data-f="all">الكل</div>
@@ -238,14 +269,7 @@
 
   <div id="list"></div>
 
-  <div class="addbox">
-    <h3>＋ إضافة خامة جديدة</h3>
-    <div class="row">
-      <input id="newName" placeholder="اسم الخامة">
-      <input id="newCode" class="codein" placeholder="الكود">
-      <button id="addBtn" type="button">إضافة</button>
-    </div>
-  </div>
+  <div class="delfoot" id="delFoot"></div>
 </div>
 
 <div class="dock">
@@ -257,6 +281,25 @@
   <div class="dockhint" id="dockHint">البيانات بتتحفظ على جهازك تلقائيًا</div>
 </div>
 
+<button class="fab" id="fabAdd" type="button" aria-label="إضافة خامة">+</button>
+<div class="undobar" id="undoBar"><span id="undoMsg"></span><button id="undoBtn" type="button">تراجع</button></div>
+<div id="addov"><div class="sheet">
+  <h3>＋ إضافة خامات <button class="x" id="addClose" type="button">×</button></h3>
+  <div class="tabs"><div class="on" data-t="one">خامة واحدة</div><div data-t="many">لصق قائمة / من إكسل</div></div>
+  <div id="tabOne">
+    <input type="text" id="newName" placeholder="اسم الخامة (مطلوب)">
+    <input type="text" id="newCode" placeholder="الكود (اختياري)" style="direction:ltr;text-align:center">
+    <div class="lbl">الوحدة (اختياري)</div>
+    <div class="urow" id="unitRow"><button type="button" data-u="" class="on">بدون</button><button type="button" data-u="جم">جم</button><button type="button" data-u="كجم">كجم</button></div>
+    <button class="go" id="addBtn" type="button">إضافة</button>
+  </div>
+  <div id="tabMany" style="display:none">
+    <div class="lbl">الصق قائمة: كل خامة في سطر. الاسم وبعده الكود (بفاصلة أو Tab). انسخ عمودين من الإكسل والصقهم هنا.</div>
+    <textarea id="bulkText" placeholder="Vitamin E, 102200&#10;Glycerin, 102201&#10;اسم من غير كود"></textarea>
+    <div class="prev" id="bulkPrev"></div>
+    <button class="go" id="bulkBtn" type="button">إضافة الكل</button>
+  </div>
+</div></div>
 <div id="printarea"></div>
 
 <script id="materials-data" type="application/json">[{"c": "102147", "n": "Anti-oxidant B.H.T"}, {"c": "166915", "n": "AF1001"}, {"c": "166917", "n": "AF1002"}, {"c": "166918", "n": "AF1003"}, {"c": "166920", "n": "AF1004"}, {"c": "166921", "n": "AF1005"}, {"c": "166922", "n": "AF1006"}, {"c": "166923", "n": "S1007"}, {"c": "166924", "n": "AF1008"}, {"c": "166925", "n": "AF1009"}, {"c": "166926", "n": "AF1010"}, {"c": "166927", "n": "AF1011"}, {"c": "166928", "n": "AF1012"}, {"c": "166929", "n": "AF1013"}, {"c": "166930", "n": "AF1014"}, {"c": "166931", "n": "AF1015"}, {"c": "166932", "n": "AF1016"}, {"c": "166933", "n": "AF1017"}, {"c": "166934", "n": "VF1018"}, {"c": "166935", "n": "S1019"}, {"c": "166936", "n": "AF1020"}, {"c": "166937", "n": "AF1021"}, {"c": "166938", "n": "AF1022"}, {"c": "166939", "n": "S1023"}, {"c": "166941", "n": "S1025"}, {"c": "166942", "n": "S1026"}, {"c": "166943", "n": "AF1027"}, {"c": "166944", "n": "S1028"}, {"c": "166945", "n": "AF1029"}, {"c": "166946", "n": "AF1030"}, {"c": "166947", "n": "AF1031"}, {"c": "166949", "n": "AF1033"}, {"c": "166950", "n": "AF1034"}, {"c": "166951", "n": "AF1035"}, {"c": "166952", "n": "AF1036"}, {"c": "166953", "n": "AF1037"}, {"c": "166954", "n": "AF1038"}, {"c": "166955", "n": "AF1039"}, {"c": "166956", "n": "AF1040"}, {"c": "166958", "n": "AF1042"}, {"c": "166968", "n": "AF1046"}, {"c": "166969", "n": "S1024"}, {"c": "166970", "n": "AF1050"}, {"c": "166971", "n": "S1032"}, {"c": "166972", "n": "S1041"}, {"c": "166973", "n": "AF1045"}, {"c": "166974", "n": "AF1049"}, {"c": "166975", "n": "AF1047"}, {"c": "166976", "n": "AF1051"}, {"c": "166977", "n": "AF1044"}, {"c": "166979", "n": "AF1048"}, {"c": "166993", "n": "AF1043"}, {"c": "167064", "n": "AF1052"}, {"c": "167065", "n": "AF1053"}, {"c": "167070", "n": "AF1058"}, {"c": "167074", "n": "AF1062"}, {"c": "167077", "n": "AF1065"}, {"c": "167080", "n": "AF1068"}, {"c": "167083", "n": "AF1071"}, {"c": "167634", "n": "AF1077"}, {"c": "167635", "n": "AF1078"}, {"c": "167636", "n": "AF1079"}, {"c": "167637", "n": "AF1080"}, {"c": "167638", "n": "AF1081"}, {"c": "167642", "n": "AF1085"}, {"c": "167657", "n": "AF1097"}, {"c": "167980", "n": "S1099"}, {"c": "167981", "n": "AF1100"}, {"c": "168097", "n": "AFW231"}, {"c": "168101", "n": "AFW202"}, {"c": "168103", "n": "SW203"}, {"c": "168105", "n": "AFW204"}, {"c": "168106", "n": "AFW205"}, {"c": "168109", "n": "AFW206"}, {"c": "168113", "n": "AFW208"}, {"c": "168114", "n": "AFW209"}, {"c": "168115", "n": "AFW210"}, {"c": "168116", "n": "AFW211"}, {"c": "168121", "n": "AFW214"}, {"c": "168122", "n": "AFW215"}, {"c": "167313", "n": "برميل بلاستيك 200 لتر 2 طبه ص داخلي أبيض"}]</script>
@@ -1455,8 +1498,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var s = JSON.parse(localStorage.getItem(KEY) || '{}');
       if (!s.entries) s.entries = {};
       if (!s.custom) s.custom = [];
+      if (!s.deleted) s.deleted = {};
       return s;
-    } catch (e) { return { entries: {}, custom: [] }; }
+    } catch (e) { return { entries: {}, custom: [], deleted: {} }; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -1474,13 +1518,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     save();
   }
 
-  var filter = 'all', query = '', openKey = null;
+  var filter = 'all', query = '', openKey = null, delKey = null;
   var om = location.search.match(/[?&]open=([^&]+)/);
   if (om) openKey = decodeURIComponent(om[1]);
 
   function allMaterials() {
-    var base = MATERIALS.map(function (m) { return { key: m.c, c: m.c, n: m.n, custom: false }; });
-    state.custom.forEach(function (m, i) { base.push({ key: 'custom:' + i, c: m.c || '', n: m.n, custom: true }); });
+    var base = MATERIALS.filter(function (m) { return !state.deleted[m.c]; }).map(function (m) { return { key: m.c, c: m.c, n: m.n, custom: false }; });
+    state.custom.forEach(function (m, i) { if (!m.x) base.push({ key: 'custom:' + i, c: m.c || '', n: m.n, u: m.u || '', custom: true }); });
     return base;
   }
   function entryOf(key) { return state.entries[key] || null; }
@@ -1555,6 +1599,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
+    var dn = deletedList().length;
+    document.getElementById('delFoot').innerHTML = dn ? '<button type="button" id="showDel">🗑 المحذوفات (' + dn + ') / استرجاع</button>' : '';
 
     if (!mats.length) {
       list.innerHTML = '<div class="empty">مفيش نتايج مطابقة</div>';
@@ -1568,7 +1614,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var open = openKey === m.key ? ' open' : '';
       var ed = '';
       if (openKey === m.key) {
-        var g = e ? e.gross : '', t = e ? e.tare : '', unit = e ? (e.unit || 'جم') : 'جم';
+        var g = e ? e.gross : '', t = e ? e.tare : '', unit = e ? (e.unit || 'جم') : (m.u || 'جم');
         var netVal = e ? netOf(e) : null;
         var neg = netVal !== null && netVal < 0 ? ' neg' : '';
         ed = '<div class="editor">' +
@@ -1583,6 +1629,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
             '<button type="button" class="ubtn' + (unit === 'كجم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="كجم">كجم</button>' +
             '<button type="button" class="clearbtn" data-k="' + escH(m.key) + '">مسح البيانات</button>' +
           '</div>' +
+          (delKey === m.key
+            ? '<div class="delconf"><span>تمسح "' + escH(m.n) + '"؟' + (e ? ' (والأرقام المسجلة عليها)' : '') + '</span><button type="button" class="yes" data-k="' + escH(m.key) + '">امسح</button><button type="button" class="no">إلغاء</button></div>'
+            : '<div class="delrow"><button type="button" class="delbtn" data-k="' + escH(m.key) + '">🗑 حذف الخامة</button></div>') +
         '</div>';
       }
       return '<div class="mat' + (e ? ' entered' : '') + open + '" data-k="' + escH(m.key) + '">' +
@@ -1601,7 +1650,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var head = ev.target.closest('.mat-head');
     if (head) {
       var k = head.getAttribute('data-k');
-      openKey = (openKey === k) ? null : k;
+      openKey = (openKey === k) ? null : k; delKey = null;
       render();
       return;
     }
@@ -1613,6 +1662,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       state.entries[k2] = e; save(); render();
       return;
     }
+    var db = ev.target.closest('.delbtn');
+    if (db) { delKey = db.getAttribute('data-k'); render(); return; }
+    if (ev.target.closest('.delconf .no')) { delKey = null; render(); return; }
+    var dy = ev.target.closest('.delconf .yes');
+    if (dy) { doDelete(dy.getAttribute('data-k')); return; }
     var cb = ev.target.closest('.clearbtn');
     if (cb) {
       var k3 = cb.getAttribute('data-k');
@@ -1663,19 +1717,139 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     });
   });
 
+
+  // ===== delete / undo =====
+  var undoT = null, undoFn = null;
+  function showUndo(msg, fn) {
+    undoFn = fn;
+    document.getElementById('undoMsg').textContent = msg;
+    var b = document.getElementById('undoBar'); b.style.display = 'flex';
+    clearTimeout(undoT); undoT = setTimeout(function () { b.style.display = 'none'; undoFn = null; }, 9000);
+  }
+  document.getElementById('undoBtn').addEventListener('click', function () {
+    if (undoFn) undoFn();
+    undoFn = null; clearTimeout(undoT);
+    document.getElementById('undoBar').style.display = 'none';
+  });
+  function setDeleted(key, on) {
+    var m = /^custom:(\d+)$/.exec(key);
+    if (m) { var it = state.custom[+m[1]]; if (it) { if (on) it.x = 1; else delete it.x; } }
+    else { if (on) state.deleted[key] = 1; else delete state.deleted[key]; }
+  }
+  function doDelete(key) {
+    var mat = allMaterials().filter(function (x) { return x.key === key; })[0];
+    if (!mat) return;
+    var saved = state.entries[key];
+    delete state.entries[key];
+    setDeleted(key, true);
+    if (openKey === key) openKey = null;
+    delKey = null; save(); render();
+    showUndo('اتمسحت: ' + mat.n, function () {
+      setDeleted(key, false);
+      if (saved) state.entries[key] = saved;
+      save(); render(); toast('اتسترجعت ✓');
+    });
+  }
+  function deletedList() {
+    var out = [];
+    MATERIALS.forEach(function (m) { if (state.deleted[m.c]) out.push({ key: m.c, n: m.n, c: m.c }); });
+    state.custom.forEach(function (m, i) { if (m.x) out.push({ key: 'custom:' + i, n: m.n, c: m.c || '' }); });
+    return out;
+  }
+  document.getElementById('delFoot').addEventListener('click', function (ev) {
+    if (!ev.target.closest('#showDel')) return;
+    var nodes = deletedList().map(function (d) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dl';
+      b.textContent = 'استرجاع: ' + d.n + (d.c ? ' (' + d.c + ')' : '');
+      b.onclick = function () { setDeleted(d.key, false); save(); render(); document.getElementById('ov').style.display = 'none'; toast('اتسترجعت ✓'); };
+      return b;
+    });
+    showOv('الخامات المحذوفة. دوس على أي واحدة عشان ترجعها (الأرقام اللي كانت مسجلة عليها مش بترجع إلا بزر تراجع بعد الحذف مباشرة).', nodes);
+  });
+
+  // ===== add materials =====
+  var addUnit = '';
+  function openAddSheet(tab) {
+    document.getElementById('addov').style.display = 'flex';
+    setTab(tab || 'one');
+    setTimeout(function () { var e = document.getElementById(tab === 'many' ? 'bulkText' : 'newName'); if (e) e.focus(); }, 50);
+  }
+  function closeAddSheet() { document.getElementById('addov').style.display = 'none'; }
+  function setTab(t) {
+    document.querySelectorAll('#addov .tabs div').forEach(function (d) { d.classList.toggle('on', d.getAttribute('data-t') === t); });
+    document.getElementById('tabOne').style.display = t === 'one' ? '' : 'none';
+    document.getElementById('tabMany').style.display = t === 'many' ? '' : 'none';
+  }
+  document.querySelectorAll('#addov .tabs div').forEach(function (d) { d.addEventListener('click', function () { setTab(d.getAttribute('data-t')); }); });
+  document.getElementById('openAdd').addEventListener('click', function () { openAddSheet('one'); });
+  document.getElementById('fabAdd').addEventListener('click', function () { openAddSheet('one'); });
+  document.getElementById('addClose').addEventListener('click', closeAddSheet);
+  document.getElementById('addov').addEventListener('click', function (ev) { if (ev.target.id === 'addov') closeAddSheet(); });
+  document.getElementById('unitRow').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    addUnit = b.getAttribute('data-u');
+    document.querySelectorAll('#unitRow button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  });
+  function existsMat(name, code) {
+    var nl = name.toLowerCase();
+    return allMaterials().some(function (m) { return (code && String(m.c) === code) || (!code && m.n.toLowerCase() === nl && !m.c); });
+  }
+  function resetView() {
+    openKey = null; filter = 'all'; query = '';
+    document.getElementById('search').value = '';
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-f') === 'all'); });
+  }
   document.getElementById('addBtn').addEventListener('click', function () {
     var name = document.getElementById('newName').value.trim();
     var code = document.getElementById('newCode').value.trim();
     if (!name) { toast('اكتب اسم الخامة الأول'); return; }
-    state.custom.push({ c: code, n: name });
+    if (existsMat(name, code)) { toast('الخامة دي موجودة قبل كده'); return; }
+    var it = { c: code, n: name }; if (addUnit) it.u = addUnit;
+    state.custom.push(it);
     save();
     document.getElementById('newName').value = '';
     document.getElementById('newCode').value = '';
+    resetView();
     openKey = 'custom:' + (state.custom.length - 1);
-    filter = 'all'; query = '';
-    document.getElementById('search').value = '';
-    document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-f') === 'all'); });
-    render(); toast('اتضافت ✓');
+    closeAddSheet(); render(); toast('اتضافت ✓');
+    var el = document.querySelector('.mat.open'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+  });
+  function looksCode(t) { return /^[A-Za-z]{0,4}[\d][\w\-./]*$/.test(t) && t.indexOf(' ') < 0; }
+  function parseBulk(text) {
+    var out = [];
+    text.split(/\r?\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var parts = line.indexOf('\t') >= 0 ? line.split('\t') : line.split(/\s*[,،;]\s*/);
+      parts = parts.map(function (p) { return p.replace(/^"|"$/g, '').trim(); }).filter(function (p) { return p; });
+      if (!parts.length) return;
+      var n = parts[0], c = parts[1] || '';
+      if (parts.length === 1) { var m = /^(\d{4,})\s+(.+)$/.exec(n); if (m) { c = m[1]; n = m[2]; } }
+      else if (looksCode(n) && !looksCode(c) && /[^\d\W]/.test(c)) { var t = n; n = c; c = t; }
+      out.push({ n: n, c: c });
+    });
+    return out;
+  }
+  function bulkSplit(text) {
+    var seen = {}, add = [], skip = 0;
+    parseBulk(text).forEach(function (p) {
+      var k = p.c ? 'c:' + p.c : 'n:' + p.n.toLowerCase();
+      if (seen[k] || existsMat(p.n, p.c)) { skip++; return; }
+      seen[k] = 1; add.push(p);
+    });
+    return { add: add, skip: skip };
+  }
+  document.getElementById('bulkText').addEventListener('input', function (ev) {
+    var r = bulkSplit(ev.target.value);
+    document.getElementById('bulkPrev').textContent = ev.target.value.trim() ? ('هتتضاف ' + r.add.length + ' خامة' + (r.skip ? ' (و' + r.skip + ' موجودة قبل كده هتتخطى)' : '')) : '';
+  });
+  document.getElementById('bulkBtn').addEventListener('click', function () {
+    var r = bulkSplit(document.getElementById('bulkText').value);
+    if (!r.add.length) { toast(r.skip ? 'كلهم موجودين قبل كده' : 'الصق القائمة الأول'); return; }
+    r.add.forEach(function (p) { state.custom.push({ c: p.c, n: p.n }); });
+    save();
+    document.getElementById('bulkText').value = ''; document.getElementById('bulkPrev').textContent = '';
+    resetView(); closeAddSheet(); render();
+    toast('اتضافت ' + r.add.length + ' خامة ✓' + (r.skip ? ' (اتخطّت ' + r.skip + ')' : ''), 3000);
   });
 
   function exportRows() {
@@ -1717,6 +1891,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
           var s = (d && d.state) ? d.state : d;
           if (!s || typeof s !== 'object' || !s.entries || typeof s.entries !== 'object') throw new Error('bad');
           if (!s.custom) s.custom = [];
+          if (!s.deleted || typeof s.deleted !== 'object') s.deleted = {};
           // Keep entries whose code is not in this copy's list: re-home them as custom materials
           // so nothing from the backup silently disappears.
           var known = {};
