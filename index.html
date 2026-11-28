@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>جرد الخامات ADER</title>
+<script>
+try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.lang==='ar'?'ar':'en';document.documentElement.lang=__l;document.documentElement.dir=__l==='ar'?'rtl':'ltr';if(__s.theme==='light')document.documentElement.classList.add('light');}catch(e){}
+</script>
+<title>ADER Materials Inventory</title>
 <style>
   :root {
     --bg: #0e1526;
@@ -17,18 +20,22 @@
     --gold2: #f5cd7a;
     --green: #4ade80;
     --red: #f87171;
+    --glow: #1d2a4d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { font-size: 16px; }
   body {
     font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", sans-serif;
-    background: radial-gradient(1200px 600px at 80% -10%, #1d2a4d 0%, var(--bg) 55%) fixed, var(--bg);
+    background: radial-gradient(1200px 600px at 80% -10%, var(--glow) 0%, var(--bg) 55%) fixed, var(--bg);
     color: var(--text);
     min-height: 100vh;
     padding-bottom: 232px;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
 
+  .topbar { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .topbar button { padding: 7px 16px; border-radius: 999px; font-family: inherit; font-size: .8rem; font-weight: 700; background: var(--card); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
+  .topbar button:active { border-color: var(--gold); color: var(--gold2); }
   header {
     padding: 26px 0 14px;
     text-align: center;
@@ -119,7 +126,7 @@
   }
   .ubtn.on { background: var(--card2); color: var(--gold2); border-color: var(--gold); font-weight: 700; }
   .clearbtn {
-    margin-right: auto; padding: 6px 12px; border-radius: 8px; font-size: .75rem;
+    margin-inline-start: auto; padding: 6px 12px; border-radius: 8px; font-size: .75rem;
     background: transparent; color: var(--red); border: 1px solid rgba(248,113,113,.4); cursor: pointer;
   }
 
@@ -142,7 +149,7 @@
 
   .addtop { display:flex; gap:8px; margin:0 0 12px; }
   .addtop button { flex:1; padding:13px 10px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
-  .fab { position:fixed; left:16px; bottom:222px; z-index:60; width:58px; height:58px; border-radius:50%; border:none; background:var(--gold); color:#20160a; font-size:2rem; font-weight:800; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.5); cursor:pointer; }
+  .fab { position:fixed; inset-inline-end:16px; bottom:222px; z-index:60; width:58px; height:58px; border-radius:50%; border:none; background:var(--gold); color:#20160a; font-size:2rem; font-weight:800; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.5); cursor:pointer; }
   .delbtn { padding:6px 12px; border-radius:8px; font-size:.75rem; background:transparent; color:var(--red); border:1px solid rgba(248,113,113,.4); cursor:pointer; }
   .delconf { display:flex; gap:6px; align-items:center; margin-top:10px; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); border-radius:10px; padding:8px; font-size:.8rem; }
   .delconf span { flex:1; }
@@ -150,9 +157,9 @@
   .delconf .yes { background:var(--red); color:#2a0a0a; }
   .delconf .no { background:var(--card2); color:var(--text); }
   .stkrow { display:flex; margin-top:10px; }
-  .stkbtn { margin-right:auto; padding:8px 14px; border-radius:10px; font-size:.78rem; font-family:inherit; font-weight:700; background:linear-gradient(160deg,#2a3a63,#1b2540); color:var(--gold2); border:1px solid var(--gold); cursor:pointer; }
+  .stkbtn { margin-inline-start:auto; padding:8px 14px; border-radius:10px; font-size:.78rem; font-family:inherit; font-weight:700; background:linear-gradient(160deg,#2a3a63,#1b2540); color:var(--gold2); border:1px solid var(--gold); cursor:pointer; }
   .delrow { display:flex; margin-top:10px; }
-  .delrow .delbtn { margin-right:auto; }
+  .delrow .delbtn { margin-inline-start:auto; }
   .undobar { position:fixed; left:50%; transform:translateX(-50%); bottom:228px; z-index:98; display:none; align-items:center; gap:12px; background:#2b3558; color:#fff; padding:10px 16px; border-radius:14px; font-size:.85rem; width:max-content; max-width:92vw; box-shadow:0 10px 30px rgba(0,0,0,.5); }
   .undobar button { background:var(--gold); color:#20160a; border:none; border-radius:8px; padding:6px 14px; font-weight:800; font-family:inherit; cursor:pointer; }
   .delfoot { text-align:center; margin:14px 0; }
@@ -160,7 +167,7 @@
   #addov { position:fixed; inset:0; z-index:97; background:rgba(5,9,20,.8); display:none; align-items:flex-end; justify-content:center; }
   #addov .sheet { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--card); border-radius:20px 20px 0 0; border:1px solid var(--line); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
   #addov h3 { color:var(--gold2); margin-bottom:10px; display:flex; align-items:center; }
-  #addov h3 .x { margin-right:auto; background:transparent; border:none; color:var(--muted); font-size:1.6rem; cursor:pointer; }
+  #addov h3 .x { margin-inline-start:auto; background:transparent; border:none; color:var(--muted); font-size:1.6rem; cursor:pointer; }
   #addov .tabs { display:flex; gap:6px; margin-bottom:12px; }
   #addov .tabs div { flex:1; text-align:center; padding:9px; border-radius:10px; border:1px solid var(--line); color:var(--muted); font-size:.88rem; cursor:pointer; }
   #addov .tabs div.on { background:var(--card2); color:var(--gold2); border-color:var(--gold); font-weight:700; }
@@ -260,7 +267,7 @@
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
   #stkov h3 { color: var(--gold2); margin-bottom: 12px; display: flex; align-items: center; font-size: 1.05rem; }
-  #stkov h3 .x { margin-right: auto; background: transparent; border: none; color: var(--muted); font-size: 1.7rem; cursor: pointer; line-height: 1; }
+  #stkov h3 .x { margin-inline-start: auto; background: transparent; border: none; color: var(--muted); font-size: 1.7rem; cursor: pointer; line-height: 1; }
   #stkov .stk-lbl { font-size: .78rem; color: var(--muted); margin: 10px 0 6px; }
   #stkov .stk-sizes, #stkov .stk-modes { display: flex; gap: 6px; flex-wrap: wrap; }
   #stkov .stk-sizes button {
@@ -270,7 +277,7 @@
   }
   #stkov .stk-modes button {
     flex: 1 1 100%; padding: 10px 8px; border-radius: 10px; font-family: inherit;
-    background: var(--bg); color: var(--muted); border: 1px solid var(--line); font-size: .84rem; cursor: pointer; text-align: right;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); font-size: .84rem; cursor: pointer; text-align: start;
   }
   #stkov .stk-sizes button.on, #stkov .stk-modes button.on { background: var(--card2); color: var(--gold2); border-color: var(--gold); font-weight: 700; }
   #stkov .stk-custom { display: flex; gap: 8px; align-items: center; margin-top: 9px; font-size: .85rem; color: var(--muted); }
@@ -279,7 +286,7 @@
     padding: 8px 12px; border-radius: 10px; font-family: inherit; font-size: .8rem; font-weight: 700;
     background: var(--bg); color: var(--muted); border: 1px solid var(--line); cursor: pointer;
   }
-  #stkov .stk-selinfo { margin-right: auto; font-size: .76rem; color: var(--gold2); }
+  #stkov .stk-selinfo { margin-inline-start: auto; font-size: .76rem; color: var(--gold2); }
   #stkov .stk-copies-all { display: flex; gap: 8px; align-items: center; }
   #stkov .stk-copies-all input {
     width: 84px; padding: 9px; font-size: .95rem; font-weight: 700; text-align: center; font-family: inherit;
@@ -321,9 +328,10 @@
     font-weight: 800; font-size: .95rem; cursor: pointer;
   }
   #stkov #stkPrint { background: var(--gold); color: #20160a; }
-  #stkov #stkPdf { background: var(--card2); color: var(--gold2); border: 1px solid var(--gold); }
+  #stkov #stkPdf, #stkov #stkPng { background: var(--card2); color: var(--gold2); border: 1px solid var(--gold); }
   #stkov .stk-hint { font-size: .72rem; color: var(--muted); line-height: 1.8; margin-top: 10px; }
-  #stkov a.stkdl { display: block; text-align: center; margin-top: 10px; padding: 11px; border-radius: 12px; border: 1px solid var(--gold); color: #fff; text-decoration: none; font-size: .9rem; background: #1a2036; }
+  #stkov a.stkdl, #stkov button.stkdl { display: block; text-align: center; margin-top: 10px; padding: 11px; border-radius: 12px; border: 1px solid var(--gold); color: #fff; text-decoration: none; font-size: .9rem; background: #1a2036; }
+  #stkov button.stkdl { width: 100%; font-family: inherit; cursor: pointer; }
 
   /* the label itself: black on white, exact mm */
   #stickerarea .stkpage, #stkov .stk {
@@ -332,7 +340,7 @@
     color: #000; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   .stk {
-    display: flex; flex-direction: column; box-sizing: border-box;
+    display: flex; flex-direction: column; box-sizing: border-box; direction: ltr; text-align: left;
     background: #fff; color: #000; border: 0.3mm solid #000; overflow: hidden;
     font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -342,7 +350,7 @@
   .stk .stk-r { display: flex; justify-content: space-between; align-items: center; line-height: 1.02; white-space: nowrap; }
   .stk .stk-r .k { font-weight: 700; }
   .stk .stk-r .v { font-weight: 800; }
-  .stk .stk-r .v i { font-style: normal; font-weight: 700; margin-right: 0.4mm; }
+  .stk .stk-r .v i { font-style: normal; font-weight: 700; margin-left: 0.4mm; }
   .stk .stk-r.net .v { font-weight: 800; }
   .stk .stk-d { font-size: 2.4mm; line-height: 1.1; text-align: left; direction: ltr; }
 
@@ -357,6 +365,30 @@
     body.stk-print #stickerarea .stkpage:last-child { page-break-after: auto; break-after: auto; }
     body.stk-print #stickerarea .stkcell { position: absolute; }
   }
+  /* ===== light theme ===== */
+  html.light {
+    --bg: #f2f4f9; --bg2: #e9edf5; --card: #ffffff; --card2: #e3e8f2;
+    --line: #d0d7e4; --text: #1c2434; --muted: #5a657d;
+    --gold: #a5760a; --gold2: #8a5d05; --green: #16a34a; --red: #dc2626;
+    --glow: #dbe4f4;
+  }
+  html.light .searchbox input { box-shadow: 0 8px 24px rgba(30,40,60,.10); }
+  html.light .fab { box-shadow: 0 8px 24px rgba(30,40,60,.25); }
+  html.light .dock { background: rgba(255,255,255,.93); }
+  html.light .undobar { background: #42517a; }
+  html.light .dock .in .stk { background: linear-gradient(160deg, #eef1f7, #dfe5ef); color: var(--gold2); }
+  html.light .stkbtn { background: linear-gradient(160deg, #eef1f7, #dfe5ef); }
+  html.light #stkov .stk-prev { background: #e9edf5; }
+  html.light #stkov .stk-hold { box-shadow: 0 4px 14px rgba(30,40,60,.18); }
+  html.light #stkov a.stkdl, html.light #stkov button.stkdl { background: #e9edf5; color: var(--text); }
+  html.light #stkov .stk-btns { box-shadow: 0 -8px 16px rgba(255,255,255,.9); }
+  html.light .mat.entered { border-color: #7fae62; }
+  html.light #addov, html.light #stkov { background: rgba(90,100,120,.45); }
+  html.light .erow .net { background: rgba(22,163,74,.08); border-color: rgba(22,163,74,.35); }
+  html.light .erow .net.neg { background: rgba(220,38,38,.07); border-color: rgba(220,38,38,.35); }
+  html.light .clearbtn, html.light .delbtn { border-color: rgba(220,38,38,.45); }
+  html.light .delconf { background: rgba(220,38,38,.08); border-color: rgba(220,38,38,.4); }
+  html.light .delconf .yes { color: #fff; }
 </style>
 </head>
 <body>
@@ -364,21 +396,22 @@
 <div id="ov"></div>
 <div class="wrap">
   <header>
-    <h1>جرد <span class="accent">الخامات</span></h1>
-    <p>سجّل الوزن القائم والفارغ، والصافي بيتحسب لوحده</p>
+    <div class="topbar"><button id="btnLang" type="button">عربي</button><button id="btnTheme" type="button">☀️</button></div>
+    <h1 id="h1">جرد <span class="accent">الخامات</span></h1>
+    <p id="tagline">سجّل الوزن القائم والفارغ، والصافي بيتحسب لوحده</p>
   </header>
 
   <div class="stats">
-    <div class="stat"><div class="num" id="stCount">0</div><div class="lbl">صنف اتسجّل</div></div>
-    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">إجمالي الصافي</div></div>
-    <div class="stat"><div class="num" id="stAll">0</div><div class="lbl">كل الخامات</div></div>
+    <div class="stat"><div class="num" id="stCount">0</div><div class="lbl" id="stCountLbl">صنف اتسجّل</div></div>
+    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl" id="stTotalLbl">إجمالي الصافي</div></div>
+    <div class="stat"><div class="num" id="stAll">0</div><div class="lbl" id="stAllLbl">كل الخامات</div></div>
   </div>
 
   <div class="addtop"><button id="openAdd" type="button">＋ إضافة خامة جديدة</button></div>
   <div class="searchbox"><input id="search" type="search" placeholder="ابحث بالاسم أو الكود…"></div>
   <div class="chips">
-    <div class="chip on" data-f="all">الكل</div>
-    <div class="chip" data-f="entered">المسجّل بس</div>
+    <div class="chip on" data-f="all" id="chipAll">الكل</div>
+    <div class="chip" data-f="entered" id="chipEntered">المسجّل بس</div>
   </div>
 
   <div id="list"></div>
@@ -399,17 +432,17 @@
 <button class="fab" id="fabAdd" type="button" aria-label="إضافة خامة">+</button>
 <div class="undobar" id="undoBar"><span id="undoMsg"></span><button id="undoBtn" type="button">تراجع</button></div>
 <div id="addov"><div class="sheet">
-  <h3>＋ إضافة خامات <button class="x" id="addClose" type="button">×</button></h3>
-  <div class="tabs"><div class="on" data-t="one">خامة واحدة</div><div data-t="many">لصق قائمة / من إكسل</div></div>
+  <h3><span id="addTitle">＋ إضافة خامات</span> <button class="x" id="addClose" type="button">×</button></h3>
+  <div class="tabs"><div class="on" data-t="one" id="tabOneT">خامة واحدة</div><div data-t="many" id="tabManyT">لصق قائمة / من إكسل</div></div>
   <div id="tabOne">
     <input type="text" id="newName" placeholder="اسم الخامة (مطلوب)">
     <input type="text" id="newCode" placeholder="الكود (اختياري)" style="direction:ltr;text-align:center">
-    <div class="lbl">الوحدة (اختياري)</div>
-    <div class="urow" id="unitRow"><button type="button" data-u="" class="on">بدون</button><button type="button" data-u="جم">جم</button><button type="button" data-u="كجم">كجم</button></div>
+    <div class="lbl" id="unitOptLbl">الوحدة (اختياري)</div>
+    <div class="urow" id="unitRow"><button type="button" data-u="" class="on" id="uNone">بدون</button><button type="button" data-u="جم" id="uG">جم</button><button type="button" data-u="كجم" id="uKG">كجم</button></div>
     <button class="go" id="addBtn" type="button">إضافة</button>
   </div>
   <div id="tabMany" style="display:none">
-    <div class="lbl">الصق قائمة: كل خامة في سطر. الاسم وبعده الكود (بفاصلة أو Tab). انسخ عمودين من الإكسل والصقهم هنا.</div>
+    <div class="lbl" id="bulkLbl">الصق قائمة: كل خامة في سطر. الاسم وبعده الكود (بفاصلة أو Tab). انسخ عمودين من الإكسل والصقهم هنا.</div>
     <textarea id="bulkText" placeholder="Vitamin E, 102200&#10;Glycerin, 102201&#10;اسم من غير كود"></textarea>
     <div class="prev" id="bulkPrev"></div>
     <button class="go" id="bulkBtn" type="button">إضافة الكل</button>
@@ -419,8 +452,8 @@
 <div id="stickerarea"></div>
 
 <div id="stkov"><div class="sheet">
-  <h3>🏷 استيكرات <button class="x" id="stkClose" type="button">×</button></h3>
-  <div class="stk-lbl">مقاس الملصق</div>
+  <h3><span id="stkTitle">🏷 استيكرات</span> <button class="x" id="stkClose" type="button">×</button></h3>
+  <div class="stk-lbl" id="stkSizeLbl">مقاس الملصق</div>
   <div class="stk-sizes" id="stkSizes">
     <button type="button" data-w="50" data-h="30" class="on">50×30</button>
     <button type="button" data-w="40" data-h="30">40×30</button>
@@ -428,10 +461,10 @@
     <button type="button" data-w="100" data-h="50">100×50</button>
   </div>
   <div class="stk-custom" id="stkCustom">
-    <span>المقاس:</span>
+    <span id="stkCustomLbl">المقاس:</span>
     <input type="number" id="stkW" inputmode="decimal" step="1" min="20" max="200" value="50"><span>×</span><input type="number" id="stkH" inputmode="decimal" step="1" min="15" max="200" value="30"><span>مم</span>
   </div>
-  <div class="stk-lbl">الخامات وعدد النسخ</div>
+  <div class="stk-lbl" id="stkMatsLbl">الخامات وعدد النسخ</div>
   <div class="stk-selrow">
     <button type="button" id="stkSelAll">تحديد الكل</button>
     <button type="button" id="stkSelNone">إلغاء التحديد</button>
@@ -442,21 +475,22 @@
     <button type="button" id="stkCopiesApply">طبّق عدد النسخ على المحدّد</button>
   </div>
   <div class="stk-cplist" id="stkCopList"></div>
-  <div class="stk-lbl">الطباعة</div>
+  <div class="stk-lbl" id="stkPrintLbl">الطباعة</div>
   <div class="stk-modes" id="stkModes">
-    <button type="button" data-m="label" class="on">ملصق لكل صفحة (طابعة استيكر) — مقاس الملصق بالظبط</button>
-    <button type="button" data-m="a4">ورقة A4 فيها كل الملصقات (للطباعة والقص)</button>
+    <button type="button" data-m="label" class="on" id="stkModeLabel">ملصق لكل صفحة (طابعة استيكر) — مقاس الملصق بالظبط</button>
+    <button type="button" data-m="a4" id="stkModeA4">ورقة A4 فيها كل الملصقات (للطباعة والقص)</button>
   </div>
-  <label class="stk-chk"><input type="checkbox" id="stkDate"> إظهار التاريخ على الملصق</label>
+  <label class="stk-chk"><input type="checkbox" id="stkDate"><span id="stkDateLbl">إظهار التاريخ على الملصق</span></label>
   <div class="stk-prev-h" id="stkPrevH">معاينة بالمقاس الحقيقي (تقريبي على الشاشة)</div>
   <div class="stk-prev" id="stkPrev"></div>
   <div class="stk-info" id="stkInfo"></div>
   <div class="stk-btns">
     <button type="button" id="stkPrint">🖨 طباعة</button>
     <button type="button" id="stkPdf">⬇ تنزيل PDF</button>
+    <button type="button" id="stkPng">🖼 تنزيل PNG</button>
   </div>
   <div id="stkDlBox"></div>
-  <div class="stk-hint">الملصقات أبيض وأسود بحدود سودا، ومن غير هوامش. في الطابعة اختار مقاس الورق اللي في الإعدادات فوق (زي 50×30 مم) ومقياس 100% مش "ملء الصفحة". لو الطابعة بتطبع من تطبيقها، نزّل الـ PDF وافتحه جوه التطبيق.</div>
+  <div class="stk-hint" id="stkHint">الملصقات أبيض وأسود بحدود سودا، ومن غير هوامش. في الطابعة اختار مقاس الورق اللي في الإعدادات فوق (زي 50×30 مم) ومقياس 100% مش "ملء الصفحة". لو الطابعة بتطبع من تطبيقها، نزّل الـ PDF وافتحه جوه التطبيق. زرار PNG بيطلّع صورة عالية الدقة (400 نقطة/بوصة) لكل استيكر بالمقاس المختار: صورة واحدة لو استيكر واحد، أو ملف zip فيه كل الصور، ولو المشاركة متاحة على موبايلك هيظهر زرار مشاركة. الملصق نفسه بالإنجليزي (Gross / Tare / Net).</div>
 </div></div>
 
 <script id="materials-data" type="application/json">[{"c": "102147", "n": "Anti-oxidant B.H.T"}, {"c": "166915", "n": "AF1001"}, {"c": "166917", "n": "AF1002"}, {"c": "166918", "n": "AF1003"}, {"c": "166920", "n": "AF1004"}, {"c": "166921", "n": "AF1005"}, {"c": "166922", "n": "AF1006"}, {"c": "166923", "n": "S1007"}, {"c": "166924", "n": "AF1008"}, {"c": "166925", "n": "AF1009"}, {"c": "166926", "n": "AF1010"}, {"c": "166927", "n": "AF1011"}, {"c": "166928", "n": "AF1012"}, {"c": "166929", "n": "AF1013"}, {"c": "166930", "n": "AF1014"}, {"c": "166931", "n": "AF1015"}, {"c": "166932", "n": "AF1016"}, {"c": "166933", "n": "AF1017"}, {"c": "166934", "n": "VF1018"}, {"c": "166935", "n": "S1019"}, {"c": "166936", "n": "AF1020"}, {"c": "166937", "n": "AF1021"}, {"c": "166938", "n": "AF1022"}, {"c": "166939", "n": "S1023"}, {"c": "166941", "n": "S1025"}, {"c": "166942", "n": "S1026"}, {"c": "166943", "n": "AF1027"}, {"c": "166944", "n": "S1028"}, {"c": "166945", "n": "AF1029"}, {"c": "166946", "n": "AF1030"}, {"c": "166947", "n": "AF1031"}, {"c": "166949", "n": "AF1033"}, {"c": "166950", "n": "AF1034"}, {"c": "166951", "n": "AF1035"}, {"c": "166952", "n": "AF1036"}, {"c": "166953", "n": "AF1037"}, {"c": "166954", "n": "AF1038"}, {"c": "166955", "n": "AF1039"}, {"c": "166956", "n": "AF1040"}, {"c": "166958", "n": "AF1042"}, {"c": "166968", "n": "AF1046"}, {"c": "166969", "n": "S1024"}, {"c": "166970", "n": "AF1050"}, {"c": "166971", "n": "S1032"}, {"c": "166972", "n": "S1041"}, {"c": "166973", "n": "AF1045"}, {"c": "166974", "n": "AF1049"}, {"c": "166975", "n": "AF1047"}, {"c": "166976", "n": "AF1051"}, {"c": "166977", "n": "AF1044"}, {"c": "166979", "n": "AF1048"}, {"c": "166993", "n": "AF1043"}, {"c": "167064", "n": "AF1052"}, {"c": "167065", "n": "AF1053"}, {"c": "167070", "n": "AF1058"}, {"c": "167074", "n": "AF1062"}, {"c": "167077", "n": "AF1065"}, {"c": "167080", "n": "AF1068"}, {"c": "167083", "n": "AF1071"}, {"c": "167634", "n": "AF1077"}, {"c": "167635", "n": "AF1078"}, {"c": "167636", "n": "AF1079"}, {"c": "167637", "n": "AF1080"}, {"c": "167638", "n": "AF1081"}, {"c": "167642", "n": "AF1085"}, {"c": "167657", "n": "AF1097"}, {"c": "167980", "n": "S1099"}, {"c": "167981", "n": "AF1100"}, {"c": "168097", "n": "AFW231"}, {"c": "168101", "n": "AFW202"}, {"c": "168103", "n": "SW203"}, {"c": "168105", "n": "AFW204"}, {"c": "168106", "n": "AFW205"}, {"c": "168109", "n": "AFW206"}, {"c": "168113", "n": "AFW208"}, {"c": "168114", "n": "AFW209"}, {"c": "168115", "n": "AFW210"}, {"c": "168116", "n": "AFW211"}, {"c": "168121", "n": "AFW214"}, {"c": "168122", "n": "AFW215"}, {"c": "167313", "n": "برميل بلاستيك 200 لتر 2 طبه ص داخلي أبيض"}]</script>
@@ -545,7 +579,8 @@ var XLSXWriter = (function () {
   }
 
   // rows: array of rows; each cell is null, a number, or {s: 'text', bold: true}
-  function build(rows, colWidths) {
+  function build(rows, colWidths, sheetName) {
+    sheetName = sheetName || 'الجرد';
     var rowXml = rows.map(function (row, r) {
       var cells = row.map(function (cell, c) {
         if (cell === null || cell === undefined) return '';
@@ -587,7 +622,7 @@ var XLSXWriter = (function () {
     var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      '<sheets><sheet name="الجرد" sheetId="1" r:id="rId1"/></sheets></workbook>';
+      '<sheets><sheet name="' + sheetName + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
 
     var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -1662,7 +1697,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { document.getElementById('dockHint').textContent = 'تنبيه: المتصفح مش بيحفظ البيانات على الجهاز'; }
+    catch (e) { document.getElementById('dockHint').textContent = t('dockHintErr'); }
   }
 
   var state = load();
@@ -1675,6 +1710,228 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     state.entries['custom:0'] = { gross: 2000, tare: 500, unit: 'كجم' };
     save();
   }
+
+  /* ===== language (Arabic / English) =====
+     Stickers themselves are always English; this switches the page UI. */
+  var I18N = {
+    title: ['جرد الخامات ADER', 'ADER Materials Inventory'],
+    h1: ['جرد <span class="accent">الخامات</span>', 'Materials <span class="accent">Inventory</span>'],
+    tagline: ['سجّل الوزن القائم والفارغ، والصافي بيتحسب لوحده', 'Enter the gross and tare weights, and the net is calculated automatically'],
+    statEntered: ['صنف اتسجّل', 'Items entered'],
+    statTotal: ['إجمالي الصافي', 'Total net'],
+    statAll: ['كل الخامات', 'All materials'],
+    addNew: ['＋ إضافة خامة جديدة', '＋ Add new material'],
+    searchPh: ['ابحث بالاسم أو الكود…', 'Search by name or code…'],
+    chipAll: ['الكل', 'All'],
+    chipEntered: ['المسجّل بس', 'Entered only'],
+    updateExcel: ['↻ تحديث ملف الإكسل (Actual)', '↻ Update Excel file (Actual)'],
+    backup: ['↕ نسخة احتياطية', '↕ Backup'],
+    exportXls: ['⬇ استخراج Excel', '⬇ Export Excel'],
+    imgA4: ['🖼 صورة (A4)', '🖼 Image (A4)'],
+    stickers: ['🏷 استيكرات', '🏷 Stickers'],
+    dockHint: ['البيانات بتتحفظ على جهازك تلقائيًا', 'Your data is saved on this device automatically'],
+    dockHintErr: ['تنبيه: المتصفح مش بيحفظ البيانات على الجهاز', 'Warning: this browser is not saving data on this device'],
+    addMatAria: ['إضافة خامة', 'Add material'],
+    undo: ['تراجع', 'Undo'],
+    addTitle: ['＋ إضافة خامات', '＋ Add materials'],
+    tabOne: ['خامة واحدة', 'One material'],
+    tabMany: ['لصق قائمة / من إكسل', 'Paste list / from Excel'],
+    namePh: ['اسم الخامة (مطلوب)', 'Material name (required)'],
+    codePh: ['الكود (اختياري)', 'Code (optional)'],
+    unitOpt: ['الوحدة (اختياري)', 'Unit (optional)'],
+    unitNone: ['بدون', 'None'],
+    unitG: ['جم', 'g'],
+    unitKG: ['كجم', 'kg'],
+    add: ['إضافة', 'Add'],
+    bulkHint: ['الصق قائمة: كل خامة في سطر. الاسم وبعده الكود (بفاصلة أو Tab). انسخ عمودين من الإكسل والصقهم هنا.', 'Paste a list: one material per line, name then code (comma or Tab). Copy two columns from Excel and paste them here.'],
+    bulkPh: ['Vitamin E, 102200\nGlycerin, 102201\nاسم من غير كود', 'Vitamin E, 102200\nGlycerin, 102201\nA name without a code'],
+    addAll: ['إضافة الكل', 'Add all'],
+    close: ['إغلاق', 'Close'],
+    copyTable: ['نسخ الجدول كنص (تلصقه في واتساب)', 'Copy the table as text (to paste in WhatsApp)'],
+    copied: ['اتنسخ ✓', 'Copied ✓'],
+    copyNo: ['النسخ مش متاح', 'Copying is not available'],
+    deletedBtn: ['🗑 المحذوفات ({n}) / استرجاع', '🗑 Deleted ({n}) / restore'],
+    noResults: ['مفيش نتايج مطابقة', 'No matching results'],
+    netBadge: ['صافي', 'Net'],
+    newBadge: ['جديدة', 'New'],
+    labGross: ['قائم', 'Gross'],
+    labTare: ['فارغ', 'Tare'],
+    labNet: ['صافي', 'Net'],
+    labGrossSub: ['Gross', 'قائم'],
+    labTareSub: ['Tare', 'فارغ'],
+    labNetSub: ['Net', 'صافي'],
+    unitLbl: ['الوحدة:', 'Unit:'],
+    clearData: ['مسح البيانات', 'Clear data'],
+    stkOne: ['🏷 طباعة استيكر للخامة دي', '🏷 Print a sticker for this material'],
+    delConfirm: ['تمسح "{n}"؟', 'Delete "{n}"?'],
+    delNums: [' (والأرقام المسجلة عليها)', ' (and its recorded numbers)'],
+    delYes: ['امسح', 'Delete'],
+    delNo: ['إلغاء', 'Cancel'],
+    delMat: ['🗑 حذف الخامة', '🗑 Delete material'],
+    cleared: ['اتمسحت', 'Cleared'],
+    deletedMsg: ['اتمسحت: ', 'Deleted: '],
+    restored: ['اتسترجعت ✓', 'Restored ✓'],
+    restorePrefix: ['استرجاع: ', 'Restore: '],
+    deletedHint: ['الخامات المحذوفة. دوس على أي واحدة عشان ترجعها (الأرقام اللي كانت مسجلة عليها مش بترجع إلا بزر تراجع بعد الحذف مباشرة).', 'Deleted materials. Tap any of them to bring it back (its recorded numbers only come back with the undo button right after deleting).'],
+    enterName: ['اكتب اسم الخامة الأول', 'Enter the material name first'],
+    exists: ['الخامة دي موجودة قبل كده', 'This material already exists'],
+    added: ['اتضافت ✓', 'Added ✓'],
+    bulkPrev: ['هتتضاف {a} خامة{s}', '{a} materials will be added{s}'],
+    bulkPrevSkip: [' (و{n} موجودة قبل كده هتتخطى)', ' ({n} already exist and will be skipped)'],
+    allExist: ['كلهم موجودين قبل كده', 'They all already exist'],
+    pasteFirst: ['الصق القائمة الأول', 'Paste the list first'],
+    addedN: ['اتضافت {a} خامة ✓{s}', '{a} materials added ✓{s}'],
+    addedNSkip: [' (اتخطّت {n})', ' ({n} skipped)'],
+    rptTitle: ['جرد الخامات', 'Materials Inventory'],
+    colNum: ['م', '#'],
+    colCode: ['الكود', 'Code'],
+    colMat: ['الصنف', 'Material'],
+    colGross: ['قائم (Gross)', 'Gross'],
+    colTare: ['فارغ (Tare)', 'Tare'],
+    colNet: ['صافي (Net)', 'Net'],
+    colUnit: ['الوحدة', 'Unit'],
+    totalNet: ['إجمالي الصافي: ', 'Total net: '],
+    sheetName: ['الجرد', 'Inventory'],
+    dlBackup: ['تنزيل نسخة احتياطية', 'Download backup'],
+    restoreBtn: ['استعادة من ملف نسخة احتياطية', 'Restore from a backup file'],
+    imported: ['خامة مستوردة', 'Imported material'],
+    restoreConfirm: ['استعادة {n} صنف؟ ده هيستبدل البيانات الموجودة على الجهاز.', 'Restore {n} items? This will replace the data currently on this device.'],
+    restoredN: ['تمت الاستعادة ✓ {n} صنف', 'Restored ✓ {n} items'],
+    badBackup: ['الملف مش نسخة احتياطية صالحة', 'This file is not a valid backup'],
+    backupHint: ['لو الأرقام اللي دخلتها في نسخة تانية: نزّل النسخة الاحتياطية من هناك، وبعدين افتح الصفحة الجديدة واستعيد الملف ده. البيانات بتتحفظ على العنوان اللي بتفتح منه الصفحة بس، فالنقل بينهم بيحتاج النسخة دي.', 'If you entered numbers in another copy: download the backup there, then open the new page and restore this file. Data is saved only for the address you open the page from, so moving between them needs this backup.'],
+    dlExcel: ['تحميل ملف Excel', 'Download Excel file'],
+    xlsFallback: ['لو الملف ما نزلش: المشاركة والتحميل غالباً مقفولين جوه واتساب. الأضمن: افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح، أو نزّل الملف وافتحه بـ Chrome). في الأثناء تقدر تضغط تحميل، أو تنسخ الجدول كنص، أو تستخدم زر الصورة.', "If the file didn't download: sharing and downloads are usually blocked inside WhatsApp. Safest: open the page in Chrome (⋮ menu → open in browser, or download the file and open it with Chrome). Meanwhile you can tap download, copy the table as text, or use the image button."],
+    shared: ['تمت المشاركة ✓', 'Shared ✓'],
+    shareCancelled: ['اتلغت المشاركة', 'Share cancelled'],
+    dlImage: ['تحميل الصورة', 'Download image'],
+    imgHint: ['اضغط مطوّلاً على الصورة واختار حفظ أو مشاركة. لو مفيش، افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح) وجرّب تاني.', 'Long-press the image and choose save or share. If that is not available, open the page in Chrome (⋮ menu → open in browser) and try again.'],
+    stkTitle: ['🏷 استيكرات', '🏷 Stickers'],
+    stkSize: ['مقاس الملصق', 'Label size'],
+    stkCustomSize: ['المقاس:', 'Size:'],
+    stkMatsCopies: ['الخامات وعدد النسخ', 'Materials and copies'],
+    selAll: ['تحديد الكل', 'Select all'],
+    selNone: ['إلغاء التحديد', 'Clear all'],
+    applyCopies: ['طبّق عدد النسخ على المحدّد', 'Apply copies to selected'],
+    printing: ['الطباعة', 'Printing'],
+    modeLabel: ['ملصق لكل صفحة (طابعة استيكر) — مقاس الملصق بالظبط', 'One label per page (sticker printer) — exact label size'],
+    modeA4: ['ورقة A4 فيها كل الملصقات (للطباعة والقص)', 'A4 sheet with all labels (print and cut)'],
+    showDate: ['إظهار التاريخ على الملصق', 'Show date on the label'],
+    previewH: ['معاينة بالمقاس الحقيقي (تقريبي على الشاشة)', 'Preview at real size (approximate on screen)'],
+    print: ['🖨 طباعة', '🖨 Print'],
+    dlPdf: ['⬇ تنزيل PDF', '⬇ Download PDF'],
+    dlPng: ['🖼 تنزيل PNG', '🖼 Download PNG'],
+    stkHint: ['الملصقات أبيض وأسود بحدود سودا، ومن غير هوامش. في الطابعة اختار مقاس الورق اللي في الإعدادات فوق (زي 50×30 مم) ومقياس 100% مش "ملء الصفحة". لو الطابعة بتطبع من تطبيقها، نزّل الـ PDF وافتحه جوه التطبيق. زرار PNG بيطلّع صورة عالية الدقة (400 نقطة/بوصة) لكل استيكر بالمقاس المختار: صورة واحدة لو استيكر واحد، أو ملف zip فيه كل الصور، ولو المشاركة متاحة على موبايلك هيظهر زرار مشاركة. الملصق نفسه بالإنجليزي (Gross / Tare / Net).', 'Labels are black on white with a black border and no margins. In the printer, choose the paper size from the settings above (like 50×30 mm) and 100% scale, not "fit to page". If your printer prints from its own app, download the PDF and open it inside the app. The PNG button makes a high-resolution image (400 dpi) for each sticker at the chosen size: one image for a single sticker, or a zip file with all the images, plus a share button when your phone supports it. The label itself is in English (Gross / Tare / Net).'],
+    mm: ['مم', 'mm'],
+    stkEmpty1: ['مفيش خامات مسجّلة بأرقام. سجّل القائم والفارغ الأول وبعدين اطبع الاستيكرات.', 'No materials with numbers yet. Enter gross and tare first, then print the stickers.'],
+    stkEmpty2: ['اختار خامة واحدة على الأقل من القائمة تحت.', 'Select at least one material from the list below.'],
+    stkInfo1: ['{c} استيكر{s}', '{c} stickers{s}'],
+    stkInfoMats: [' ({p} خامة)', ' ({p} materials)'],
+    stkInfoA4: [' — {per} في الورقة، {pg} ورقة A4 ({dim})', ' — {per} per sheet, {pg} A4 sheets ({dim})'],
+    stkInfoLbl: [' — صفحة لكل استيكر {dim}', ' — one page per sticker {dim}'],
+    mixed: ['مختلف', 'Mixed'],
+    selInfoAll: ['{n} خامة (الكل)', '{n} materials (all)'],
+    selInfoSome: ['{n} من {tot}', '{n} of {tot}'],
+    enterCopies: ['اكتب عدد النسخ', 'Enter the number of copies'],
+    copiesSet: ['عدد النسخ: {v} للمحدّد', 'Copies: {v} for selected'],
+    needNumbers: ['سجّل القائم والفارغ الأول عشان يطلع استيكر', 'Enter gross and tare first to make a sticker'],
+    noEntered: ['مفيش خامات مسجلة', 'No materials with numbers'],
+    pickOne: ['اختار خامة واحدة على الأقل', 'Select at least one material'],
+    preparing: ['… بنجهّز', '… Preparing'],
+    dlFallback: ['لو التحميل ما اشتغلش: دوس هنا', "If the download didn't start: tap here"],
+    pdfReady: ['الـ PDF جاهز ✓', 'PDF ready ✓'],
+    pngReady: ['الصور جاهزة ✓', 'Images ready ✓'],
+    errRetry: ['حصلت مشكلة، جرّب تاني', 'Something went wrong, try again'],
+    shareImgs: ['📤 مشاركة أو حفظ الصور', '📤 Share or save the images'],
+    stkFilePre: ['استيكرات ', 'Stickers '],
+    fmtXlsm: ['Excel ماكرو (xlsm)', 'Excel macro (xlsm)'],
+    fmtXls: ['Excel قديم (xls)', 'Legacy Excel (xls)'],
+    fmtXlsb: ['Excel ثنائي (xlsb)', 'Binary Excel (xlsb)'],
+    fmtHtml: ['جدول HTML بصيغة xls', 'HTML table in xls format'],
+    tryAnother: ['جرّب ملف تاني', 'Try another file'],
+    enterNums: ['سجّل أرقام الأول', 'Enter numbers first'],
+    pickExcel: ['اختار ملف الإكسل', 'Choose the Excel file'],
+    impIntro: ['هنكتب أرقام الصفحة في عمود Actual في الملف ده، واللي اتغير بس. باقي الملف زي ما هو. بيقبل xlsx و xlsm و xls و xlsb و ods و csv.', "We will write this page's numbers into the file's Actual column, only what changed. The rest of the file stays as is. It accepts xlsx, xlsm, xls, xlsb, ods and csv."],
+    cantRead: ['مش عارف أقرا الملف', "Can't read the file"],
+    cantReadDevice: ['الملف مش اتقري من الجهاز. جرّب تختاره تاني.', "The file couldn't be read from the device. Try choosing it again."],
+    csvNoCols: ['الملف نصي بس مش عارف أفهم أعمدته. اتأكد إنه ملف Excel أو CSV.', "It's a text file but its columns are not clear. Make sure it's an Excel or CSV file."],
+    notExcel: ['الملف ده مش ملف Excel ولا CSV. جرّب تحفظه من Excel بصيغة xlsx أو xls.', 'This file is not an Excel or CSV file. Try saving it from Excel as xlsx or xls.'],
+    prepReader: ['بنجهّز قارئ الصيغة {f}...', 'Preparing the {f} reader...'],
+    noTable: ['الملف مفتوح، بس مفيش فيه جدول أرقام أقدر أقراه.', 'The file opened, but it has no data table I can read.'],
+    noReaderTitle: ['مش عارف أحمّل قارئ الصيغة دي', "Can't load this format's reader"],
+    noReaderMsg: ['الصيغة {f} محتاجة تحميل قارئ مرة واحدة. اتأكد إن فيه نت وجرّب تاني، أو احفظ الملف من Excel بصيغة xlsx.', 'The {f} format needs a one-time reader download. Make sure you are online and try again, or save the file from Excel as xlsx.'],
+    fileNumsIn: ['أرقام الملف بالـ:', 'File numbers in:'],
+    sumFile: ['الملف: ', 'File: '],
+    sumRows: ['صفوف فيها بيانات: ', 'Rows with data: '],
+    sumWill: ['أصناف هتتحدّث: ', 'Items to update: '],
+    sumNoData: ['في الملف ومش متسجل في الصفحة: ', 'In the file but not entered on the page: '],
+    sumUnmatched: ['في الصفحة ومش في الملف: ', 'On the page but not in the file: '],
+    sumNoHead: ['مفيش عنوان Actual في الملف، فاستخدمت العمود {c}.', 'No Actual header in the file, so column {c} was used.'],
+    sumSheet: ['الصيغة دي بتتقرا وتتكتب ببرنامج تحويل: الأرقام والبيانات زي ما هي، وممكن التنسيق والألوان يبسطوا شوية. لو عايز الملف زي ما هو بالحرف، احفظه xlsx من Excel.', 'This format is read and written through a converter: numbers and data stay the same, but formatting and colors may get simpler. If you want the file exactly as it was, save it as xlsx from Excel.'],
+    sumFormulas: ['الملف فيه معادلات، وصيغة {e} مش بتحفظ المعادلات: عمود الفرق بيتحول لرقم محسوب بالقيمة الجديدة (صح، بس مش معادلة).', 'The file has formulas, and the {e} format does not keep formulas: the difference column becomes a number computed with the new value (correct, but not a formula).'],
+    sumCsv: ['ملف نصي: بيتغير رقم عمود Actual بس، وباقي النص زي ما هو.', 'Text file: only the Actual column number changes; the rest of the text stays as is.'],
+    colOld: ['قديم', 'Old'],
+    colNew: ['جديد', 'New'],
+    dlUpdated: ['⬇ نزّل الملف بعد التعديل ({e})', '⬇ Download the updated file ({e})'],
+    noChanges: ['مفيش أرقام مختلفة: الأرقام اللي في الصفحة هي هي اللي في الملف، أو مفيش صنف مشترك بينهم.', 'No different numbers: the numbers on the page match the file, or there is no shared item between them.'],
+    onlyActual: ['عمود Actual بس هو اللي بيتغير. لو الأرقام طلعت بفرق 1000، غيّر الوحدة فوق.', 'Only the Actual column changes. If the numbers came out off by 1000, change the unit above.'],
+    impErr: ['حصلت مشكلة في تعديل الملف', 'There was a problem updating the file'],
+    updatedSuffix: [' - محدّث.', ' - updated.'],
+    dlHere: ['لو التحميل ما اشتغلش، نزّل من هنا:', "If the download didn't work, download from here:"],
+    dlFile: ['تحميل الملف', 'Download file'],
+    fileReady: ['الملف جاهز ✓', 'File ready ✓']
+  };
+  function lang() { return state.lang === 'ar' ? 'ar' : 'en'; }
+  function t(k, v) {
+    var e = I18N[k], s = e ? e[lang() === 'ar' ? 0 : 1] : k;
+    if (v) for (var n in v) s = s.split('{' + n + '}').join(String(v[n]));
+    return s;
+  }
+  function unitL(u) { u = u || 'جم'; return lang() === 'ar' ? u : stkUnit(u); }
+  function rptDate() { return new Date().toLocaleDateString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); }
+  function rptCols() { return [t('colNum'), t('colCode'), t('colMat'), t('colGross'), t('colTare'), t('colNet'), t('colUnit')]; }
+  function fmtLabel(f) {
+    var k = { xlsm: 'fmtXlsm', xls: 'fmtXls', xlsb: 'fmtXlsb', html: 'fmtHtml' }[f];
+    return k ? t(k) : ((FMT[f] || {}).label || f);
+  }
+  var STATIC = [
+    ['h1', 'h1', 'html'], ['tagline', 'tagline'], ['stCountLbl', 'statEntered'], ['stTotalLbl', 'statTotal'], ['stAllLbl', 'statAll'],
+    ['openAdd', 'addNew'], ['chipAll', 'chipAll'], ['chipEntered', 'chipEntered'],
+    ['btnImp', 'updateExcel'], ['btnBk', 'backup'], ['btnXls', 'exportXls'], ['btnPdf', 'imgA4'], ['btnStk', 'stickers'],
+    ['dockHint', 'dockHint'], ['undoBtn', 'undo'], ['addTitle', 'addTitle'], ['tabOneT', 'tabOne'], ['tabManyT', 'tabMany'],
+    ['unitOptLbl', 'unitOpt'], ['uNone', 'unitNone'], ['uG', 'unitG'], ['uKG', 'unitKG'], ['addBtn', 'add'], ['bulkLbl', 'bulkHint'], ['bulkBtn', 'addAll'],
+    ['stkTitle', 'stkTitle'], ['stkSizeLbl', 'stkSize'], ['stkCustomLbl', 'stkCustomSize'], ['stkMatsLbl', 'stkMatsCopies'],
+    ['stkSelAll', 'selAll'], ['stkSelNone', 'selNone'], ['stkCopiesApply', 'applyCopies'], ['stkPrintLbl', 'printing'],
+    ['stkModeLabel', 'modeLabel'], ['stkModeA4', 'modeA4'], ['stkDateLbl', 'showDate'], ['stkPrevH', 'previewH'],
+    ['stkPrint', 'print'], ['stkPdf', 'dlPdf'], ['stkPng', 'dlPng'], ['stkHint', 'stkHint'],
+    ['search', 'searchPh', 'ph'], ['newName', 'namePh', 'ph'], ['newCode', 'codePh', 'ph'], ['bulkText', 'bulkPh', 'ph'],
+    ['fabAdd', 'addMatAria', 'aria']
+  ];
+  function applyLang() {
+    var ar = lang() === 'ar';
+    document.documentElement.lang = ar ? 'ar' : 'en';
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    document.title = t('title');
+    STATIC.forEach(function (r) {
+      var el = document.getElementById(r[0]); if (!el) return;
+      if (r[2] === 'ph') el.placeholder = t(r[1]);
+      else if (r[2] === 'aria') el.setAttribute('aria-label', t(r[1]));
+      else if (r[2] === 'html') el.innerHTML = t(r[1]);
+      else el.textContent = t(r[1]);
+    });
+    document.getElementById('btnLang').textContent = ar ? 'EN' : 'عربي';
+    render();
+    if (document.getElementById('stkov').style.display === 'flex') { stkSync(true); stkCopiesList(); stkPreview(); }
+  }
+  function applyTheme() {
+    document.documentElement.classList.toggle('light', state.theme === 'light');
+    document.getElementById('btnTheme').textContent = state.theme === 'light' ? '🌙' : '☀️';
+  }
+  document.getElementById('btnLang').addEventListener('click', function () {
+    state.lang = lang() === 'ar' ? 'en' : 'ar'; save(); applyLang();
+  });
+  document.getElementById('btnTheme').addEventListener('click', function () {
+    state.theme = state.theme === 'light' ? 'dark' : 'light'; save(); applyTheme();
+  });
 
   var filter = 'all', query = '', openKey = null, delKey = null;
   var om = location.search.match(/[?&]open=([^&]+)/);
@@ -1705,7 +1962,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     ov.innerHTML = '';
     var h = document.createElement('div'); h.className = 'hint'; h.textContent = hint; ov.appendChild(h);
     nodes.forEach(function (n) { ov.appendChild(n); });
-    var cl = document.createElement('button'); cl.className = 'cl'; cl.type = 'button'; cl.textContent = 'إغلاق';
+    var cl = document.createElement('button'); cl.className = 'cl'; cl.type = 'button'; cl.textContent = t('close');
     cl.onclick = function () { ov.style.display = 'none'; };
     ov.appendChild(cl); ov.style.display = 'block'; ov.scrollTop = 0;
   }
@@ -1715,14 +1972,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     return a;
   }
   function copyNode(text) {
-    var b = document.createElement('button'); b.className = 'cp'; b.type = 'button'; b.textContent = 'نسخ الجدول كنص (تلصقه في واتساب)';
+    var b = document.createElement('button'); b.className = 'cp'; b.type = 'button'; b.textContent = t('copyTable');
     b.onclick = function () {
-      function done() { toast('اتنسخ ✓', 2000); }
+      function done() { toast(t('copied'), 2000); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old);
       else old();
       function old() {
         var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
-        try { document.execCommand('copy'); done(); } catch (e) { toast('النسخ مش متاح', 2500); }
+        try { document.execCommand('copy'); done(); } catch (e) { toast(t('copyNo'), 2500); }
         t.remove();
       }
     };
@@ -1753,22 +2010,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var e = entryOf(m.key), n = netOf(e);
       if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
     });
-    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' جم' : '0';
+    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' ' + unitL('جم') : '0';
 
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
     document.getElementById('btnStk').disabled = entered.length === 0;
     var dn = deletedList().length;
-    document.getElementById('delFoot').innerHTML = dn ? '<button type="button" id="showDel">🗑 المحذوفات (' + dn + ') / استرجاع</button>' : '';
+    document.getElementById('delFoot').innerHTML = dn ? '<button type="button" id="showDel">' + t('deletedBtn', { n: dn }) + '</button>' : '';
 
     if (!mats.length) {
-      list.innerHTML = '<div class="empty">مفيش نتايج مطابقة</div>';
+      list.innerHTML = '<div class="empty">' + t('noResults') + '</div>';
       return;
     }
     list.innerHTML = mats.map(function (m) {
       var e = entryOf(m.key), net = e ? netOf(e) : null;
-      var badge = e && net !== null ? '<span class="badge-net">صافي ' + fmt(net) + ' ' + (e.unit || 'جم') + '</span>' : '';
-      var newBadge = m.custom ? '<span class="badge-new">جديدة</span>' : '';
+      var badge = e && net !== null ? '<span class="badge-net">' + t('netBadge') + ' ' + fmt(net) + ' ' + unitL(e.unit) + '</span>' : '';
+      var newBadge = m.custom ? '<span class="badge-new">' + t('newBadge') + '</span>' : '';
       var code = m.c ? '<span class="code">' + escH(m.c) + '</span>' : '';
       var open = openKey === m.key ? ' open' : '';
       var ed = '';
@@ -1777,21 +2034,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
         var netVal = e ? netOf(e) : null;
         var neg = netVal !== null && netVal < 0 ? ' neg' : '';
         ed = '<div class="editor">' +
-          '<div class="erow"><div class="lab"><b>قائم</b><small>Gross</small></div>' +
+          '<div class="erow"><div class="lab"><b>' + t('labGross') + '</b><small>' + t('labGrossSub') + '</small></div>' +
             '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="gross" value="' + (g === undefined ? '' : g) + '" placeholder="0"></div>' +
-          '<div class="erow"><div class="lab"><b>فارغ</b><small>Tare</small></div>' +
+          '<div class="erow"><div class="lab"><b>' + t('labTare') + '</b><small>' + t('labTareSub') + '</small></div>' +
             '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="tare" value="' + (t === undefined ? '' : t) + '" placeholder="0"></div>' +
-          '<div class="erow"><div class="lab"><b>صافي</b><small>Net</small></div>' +
+          '<div class="erow"><div class="lab"><b>' + t('labNet') + '</b><small>' + t('labNetSub') + '</small></div>' +
             '<div class="net' + neg + '">' + (netVal === null ? '—' : fmt(netVal) + ' ' + unit) + '</div></div>' +
-          '<div class="unit-toggle"><span>الوحدة:</span>' +
-            '<button type="button" class="ubtn' + (unit === 'جم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="جم">جم</button>' +
-            '<button type="button" class="ubtn' + (unit === 'كجم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="كجم">كجم</button>' +
-            '<button type="button" class="clearbtn" data-k="' + escH(m.key) + '">مسح البيانات</button>' +
+          '<div class="unit-toggle"><span>' + t('unitLbl') + '</span>' +
+            '<button type="button" class="ubtn' + (unit === 'جم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="جم">' + t('unitG') + '</button>' +
+            '<button type="button" class="ubtn' + (unit === 'كجم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="كجم">' + t('unitKG') + '</button>' +
+            '<button type="button" class="clearbtn" data-k="' + escH(m.key) + '">' + t('clearData') + '</button>' +
           '</div>' +
-          '<div class="stkrow"><button type="button" class="stkbtn" data-k="' + escH(m.key) + '">🏷 طباعة استيكر للخامة دي</button></div>' +
+          '<div class="stkrow"><button type="button" class="stkbtn" data-k="' + escH(m.key) + '">' + t('stkOne') + '</button></div>' +
           (delKey === m.key
-            ? '<div class="delconf"><span>تمسح "' + escH(m.n) + '"؟' + (e ? ' (والأرقام المسجلة عليها)' : '') + '</span><button type="button" class="yes" data-k="' + escH(m.key) + '">امسح</button><button type="button" class="no">إلغاء</button></div>'
-            : '<div class="delrow"><button type="button" class="delbtn" data-k="' + escH(m.key) + '">🗑 حذف الخامة</button></div>') +
+            ? '<div class="delconf"><span>' + t('delConfirm', { n: escH(m.n) }) + (e ? t('delNums') : '') + '</span><button type="button" class="yes" data-k="' + escH(m.key) + '">' + t('delYes') + '</button><button type="button" class="no">' + t('delNo') + '</button></div>'
+            : '<div class="delrow"><button type="button" class="delbtn" data-k="' + escH(m.key) + '">' + t('delMat') + '</button></div>') +
         '</div>';
       }
       return '<div class="mat' + (e ? ' entered' : '') + open + '" data-k="' + escH(m.key) + '">' +
@@ -1833,7 +2090,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     if (cb) {
       var k3 = cb.getAttribute('data-k');
       delete state.entries[k3];
-      save(); render(); toast('اتمسحت');
+      save(); render(); toast(t('cleared'));
     }
   });
 
@@ -1850,7 +2107,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var mat = inp.closest('.mat');
     var netEl = mat.querySelector('.net');
     var cur = entryOf(k), net = cur ? netOf(cur) : null, unit = cur ? (cur.unit || 'جم') : 'جم';
-    netEl.textContent = net === null ? '—' : fmt(net) + ' ' + unit;
+    netEl.textContent = net === null ? '—' : fmt(net) + ' ' + unitL(unit);
     netEl.classList.toggle('neg', net !== null && net < 0);
     renderStatsOnly();
   });
@@ -1863,7 +2120,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var e = entryOf(m.key), n = netOf(e);
       if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
     });
-    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' جم' : '0';
+    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' ' + unitL('جم') : '0';
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
     document.getElementById('btnStk').disabled = entered.length === 0;
@@ -1907,10 +2164,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     setDeleted(key, true);
     if (openKey === key) openKey = null;
     delKey = null; save(); render();
-    showUndo('اتمسحت: ' + mat.n, function () {
+    showUndo(t('deletedMsg') + mat.n, function () {
       setDeleted(key, false);
       if (saved) state.entries[key] = saved;
-      save(); render(); toast('اتسترجعت ✓');
+      save(); render(); toast(t('restored'));
     });
   }
   function deletedList() {
@@ -1923,11 +2180,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     if (!ev.target.closest('#showDel')) return;
     var nodes = deletedList().map(function (d) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dl';
-      b.textContent = 'استرجاع: ' + d.n + (d.c ? ' (' + d.c + ')' : '');
-      b.onclick = function () { setDeleted(d.key, false); save(); render(); document.getElementById('ov').style.display = 'none'; toast('اتسترجعت ✓'); };
+      b.textContent = t('restorePrefix') + d.n + (d.c ? ' (' + d.c + ')' : '');
+      b.onclick = function () { setDeleted(d.key, false); save(); render(); document.getElementById('ov').style.display = 'none'; toast(t('restored')); };
       return b;
     });
-    showOv('الخامات المحذوفة. دوس على أي واحدة عشان ترجعها (الأرقام اللي كانت مسجلة عليها مش بترجع إلا بزر تراجع بعد الحذف مباشرة).', nodes);
+    showOv(t('deletedHint'), nodes);
   });
 
   // ===== add materials =====
@@ -1965,8 +2222,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   document.getElementById('addBtn').addEventListener('click', function () {
     var name = document.getElementById('newName').value.trim();
     var code = document.getElementById('newCode').value.trim();
-    if (!name) { toast('اكتب اسم الخامة الأول'); return; }
-    if (existsMat(name, code)) { toast('الخامة دي موجودة قبل كده'); return; }
+    if (!name) { toast(t('enterName')); return; }
+    if (existsMat(name, code)) { toast(t('exists')); return; }
     var it = { c: code, n: name }; if (addUnit) it.u = addUnit;
     state.custom.push(it);
     save();
@@ -1974,7 +2231,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     document.getElementById('newCode').value = '';
     resetView();
     openKey = 'custom:' + (state.custom.length - 1);
-    closeAddSheet(); render(); toast('اتضافت ✓');
+    closeAddSheet(); render(); toast(t('added'));
     var el = document.querySelector('.mat.open'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
   });
   function looksCode(t) { return /^[A-Za-z]{0,4}[\d][\w\-./]*$/.test(t) && t.indexOf(' ') < 0; }
@@ -2003,33 +2260,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   }
   document.getElementById('bulkText').addEventListener('input', function (ev) {
     var r = bulkSplit(ev.target.value);
-    document.getElementById('bulkPrev').textContent = ev.target.value.trim() ? ('هتتضاف ' + r.add.length + ' خامة' + (r.skip ? ' (و' + r.skip + ' موجودة قبل كده هتتخطى)' : '')) : '';
+    document.getElementById('bulkPrev').textContent = ev.target.value.trim() ? t('bulkPrev', { a: r.add.length, s: r.skip ? t('bulkPrevSkip', { n: r.skip }) : '' }) : '';
   });
   document.getElementById('bulkBtn').addEventListener('click', function () {
     var r = bulkSplit(document.getElementById('bulkText').value);
-    if (!r.add.length) { toast(r.skip ? 'كلهم موجودين قبل كده' : 'الصق القائمة الأول'); return; }
+    if (!r.add.length) { toast(r.skip ? t('allExist') : t('pasteFirst')); return; }
     r.add.forEach(function (p) { state.custom.push({ c: p.c, n: p.n }); });
     save();
     document.getElementById('bulkText').value = ''; document.getElementById('bulkPrev').textContent = '';
     resetView(); closeAddSheet(); render();
-    toast('اتضافت ' + r.add.length + ' خامة ✓' + (r.skip ? ' (اتخطّت ' + r.skip + ')' : ''), 3000);
+    toast(t('addedN', { a: r.add.length, s: r.skip ? t('addedNSkip', { n: r.skip }) : '' }), 3000);
   });
 
   function exportRows() {
     var rows = [];
-    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
-    rows.push([{ s: 'جرد الخامات — ' + date, bold: true }]);
+    var date = rptDate();
+    rows.push([{ s: t('rptTitle') + ' — ' + date, bold: true }]);
     rows.push([]);
-    rows.push([
-      { s: 'م', bold: true }, { s: 'الكود', bold: true }, { s: 'الصنف', bold: true },
-      { s: 'قائم (Gross)', bold: true }, { s: 'فارغ (Tare)', bold: true }, { s: 'صافي (Net)', bold: true }, { s: 'الوحدة', bold: true }
-    ]);
+    rows.push(rptCols().map(function (h) { return { s: h, bold: true }; }));
     var i = 0;
     enteredList().forEach(function (m) {
       i++;
       var e = entryOf(m.key), unit = e.unit || 'جم';
       var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
-      rows.push([i, m.c || '', m.n, isNaN(g) ? '' : g, isNaN(t) ? '' : t, n === null ? '' : { s: fmt(n), bold: true }, unit]);
+      rows.push([i, m.c || '', m.n, isNaN(g) ? '' : g, isNaN(t) ? '' : t, n === null ? '' : { s: fmt(n), bold: true }, unitL(unit)]);
     });
     return rows;
   }
@@ -2043,7 +2297,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var inp = document.createElement('input');
     inp.type = 'file'; inp.accept = '.json,application/json'; inp.style.display = 'none';
     var pick = document.createElement('button');
-    pick.className = 'dl'; pick.type = 'button'; pick.textContent = 'استعادة من ملف نسخة احتياطية';
+    pick.className = 'dl'; pick.type = 'button'; pick.textContent = t('restoreBtn');
     pick.onclick = function () { inp.click(); };
     inp.onchange = function () {
       var f = inp.files && inp.files[0]; if (!f) return;
@@ -2064,25 +2318,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
           });
           orphans.forEach(function (k) {
             var idx = s.custom.length;
-            s.custom.push({ c: k, n: 'خامة مستوردة' + (k ? ' ' + k : '') });
+            s.custom.push({ c: k, n: t('imported') + (k ? ' ' + k : '') });
             s.entries['custom:' + idx] = s.entries[k];
             delete s.entries[k];
           });
           var n = Object.keys(s.entries).length;
-          if (!confirm('استعادة ' + n + ' صنف؟ ده هيستبدل البيانات الموجودة على الجهاز.')) return;
+          if (!confirm(t('restoreConfirm', { n: n }))) return;
           state = s; save(); render();
-          toast('تمت الاستعادة ✓ ' + n + ' صنف', 3000);
+          toast(t('restoredN', { n: n }), 3000);
           document.getElementById('ov').style.display = 'none';
-        } catch (e) { toast('الملف مش نسخة احتياطية صالحة', 3000); }
+        } catch (e) { toast(t('badBackup'), 3000); }
       };
       r.readAsText(f);
     };
-    showOv('لو الأرقام اللي دخلتها في نسخة تانية: نزّل النسخة الاحتياطية من هناك، وبعدين افتح الصفحة الجديدة واستعيد الملف ده. البيانات بتتحفظ على العنوان اللي بتفتح منه الصفحة بس، فالنقل بينهم بيحتاج النسخة دي.', [linkNode(blob, fname, 'تنزيل نسخة احتياطية'), pick, inp]);
+    showOv(t('backupHint'), [linkNode(blob, fname, t('dlBackup')), pick, inp]);
   });
 
   document.getElementById('btnXls').addEventListener('click', function () {
     var rows = exportRows();
-    var bytes = XLSXWriter.build(rows, [6, 12, 38, 14, 14, 14, 9]);
+    var bytes = XLSXWriter.build(rows, [6, 12, 38, 14, 14, 14, 9], t('sheetName'));
     var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var fname = 'جرد الخامات ADER.xlsx';
     var file = null;
@@ -2096,13 +2350,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var txt = rows.slice(2).map(function (r) {
         return r.map(function (c) { return (c && typeof c === 'object') ? c.s : (c === null || c === undefined ? '' : c); }).join('\t');
       }).join('\n');
-      showOv('لو الملف ما نزلش: المشاركة والتحميل غالباً مقفولين جوه واتساب. الأضمن: افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح، أو نزّل الملف وافتحه بـ Chrome). في الأثناء تقدر تضغط تحميل، أو تنسخ الجدول كنص، أو تستخدم زر الصورة.', [linkNode(blob, fname, 'تحميل ملف Excel'), copyNode(txt)]);
+      showOv(t('xlsFallback'), [linkNode(blob, fname, t('dlExcel')), copyNode(txt)]);
     }
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      navigator.share({ files: [file], title: 'جرد الخامات' }).then(function () {
-        toast('تمت المشاركة ✓', 3000);
+      navigator.share({ files: [file], title: t('rptTitle') }).then(function () {
+        toast(t('shared'), 3000);
       }).catch(function (err) {
-        if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2500); return; }
+        if (err && err.name === 'AbortError') { toast(t('shareCancelled'), 2500); return; }
         fallback();
       });
     } else {
@@ -2111,15 +2365,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   });
 
   function buildPrintArea() {
-    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
-    var html = '<h1>جرد الخامات</h1><div class="pdate">' + escH(date) + '</div>' +
-      '<table><thead><tr><th>م</th><th>الكود</th><th>الصنف</th><th>قائم (Gross)</th><th>فارغ (Tare)</th><th>صافي (Net)</th><th>الوحدة</th></tr></thead><tbody>';
+    var date = rptDate();
+    var html = '<h1>' + t('rptTitle') + '</h1><div class="pdate">' + escH(date) + '</div>' +
+      '<table><thead><tr>' + rptCols().map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>';
     var i = 0;
     enteredList().forEach(function (m) {
       i++;
       var e = entryOf(m.key), unit = e.unit || 'جم';
       var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
-      html += '<tr><td>' + i + '</td><td>' + escH(m.c || '—') + '</td><td>' + escH(m.n) + '</td><td class="num">' + (isNaN(g) ? '—' : fmt(g)) + '</td><td class="num">' + (isNaN(t) ? '—' : fmt(t)) + '</td><td class="num"><b>' + (n === null ? '—' : fmt(n)) + '</b></td><td>' + escH(unit) + '</td></tr>';
+      html += '<tr><td>' + i + '</td><td>' + escH(m.c || '—') + '</td><td>' + escH(m.n) + '</td><td class="num">' + (isNaN(g) ? '—' : fmt(g)) + '</td><td class="num">' + (isNaN(t) ? '—' : fmt(t)) + '</td><td class="num"><b>' + (n === null ? '—' : fmt(n)) + '</b></td><td>' + escH(unitL(unit)) + '</td></tr>';
     });
     html += '</tbody></table>';
     var totG = 0, totK = 0, hg = false, hk = false;
@@ -2129,41 +2383,42 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if ((e.unit || 'جم') === 'جم') { totG += n; hg = true; } else { totK += n; hk = true; }
     });
     var parts = [];
-    if (hg) parts.push(fmt(totG) + ' جم');
-    if (hk) parts.push(fmt(totK) + ' كجم');
-    html += '<div class="ptotal">إجمالي الصافي: ' + (parts.join(' + ') || '—') + '</div>';
+    if (hg) parts.push(fmt(totG) + ' ' + unitL('جم'));
+    if (hk) parts.push(fmt(totK) + ' ' + unitL('كجم'));
+    html += '<div class="ptotal">' + t('totalNet') + (parts.join(' + ') || '—') + '</div>';
     document.getElementById('printarea').innerHTML = html;
   }
 
   function renderPages() {
     var W = 1240, H = 1754, M = 80;
     var list = enteredList(), pages = [], font = 'Segoe UI, Tahoma, Arial, sans-serif';
-    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
-    // columns right-to-left: م, الكود, الصنف, البيان, الوزن, الوحدة
+    var date = rptDate(), rtl = lang() === 'ar';
+    // columns: #, code, material, gross, tare, net, unit (right-to-left in Arabic, left-to-right in English)
     var cw = [60, 130, 270, 170, 170, 170, 110], rowH = 52, headH = 60;
-    var x0 = W - M, cv, c, y;
+    var x0 = rtl ? W - M : M, cv, c, y;
     function newPage() {
       cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-      c.direction = 'rtl'; c.textBaseline = 'middle';
-      c.fillStyle = '#111'; c.font = 'bold 44px ' + font; c.textAlign = 'right';
-      c.fillText('جرد الخامات', W - M, M + 20);
-      c.font = '26px ' + font; c.fillStyle = '#555'; c.textAlign = 'left';
-      c.fillText(date, M, M + 20);
+      c.direction = rtl ? 'rtl' : 'ltr'; c.textBaseline = 'middle';
+      c.fillStyle = '#111'; c.font = 'bold 44px ' + font; c.textAlign = rtl ? 'right' : 'left';
+      c.fillText(t('rptTitle'), x0, M + 20);
+      c.font = '26px ' + font; c.fillStyle = '#555'; c.textAlign = rtl ? 'left' : 'right';
+      c.fillText(date, rtl ? M : W - M, M + 20);
       y = M + 80; drawHead(); pages.push(cv);
     }
     function cell(i, txt, yy, h, bold, fill) {
-      var x = x0; for (var k = 0; k < i; k++) x -= cw[k];
-      if (fill) { c.fillStyle = fill; c.fillRect(x - cw[i], yy, cw[i], h); }
-      c.strokeStyle = '#999'; c.lineWidth = 1.5; c.strokeRect(x - cw[i], yy, cw[i], h);
+      var x = x0; for (var k = 0; k < i; k++) x += rtl ? -cw[k] : cw[k];
+      var bx = rtl ? x - cw[i] : x;
+      if (fill) { c.fillStyle = fill; c.fillRect(bx, yy, cw[i], h); }
+      c.strokeStyle = '#999'; c.lineWidth = 1.5; c.strokeRect(bx, yy, cw[i], h);
       c.fillStyle = '#111'; c.font = (bold ? 'bold ' : '') + '26px ' + font;
       c.textAlign = 'center';
       var t = String(txt), mw = cw[i] - 12;
       while (t.length > 1 && c.measureText(t).width > mw) t = t.slice(0, -2) + '…';
-      c.fillText(t, x - cw[i] / 2, yy + h / 2);
+      c.fillText(t, bx + cw[i] / 2, yy + h / 2);
     }
     function drawHead() {
-      ['م', 'الكود', 'الصنف', 'قائم (Gross)', 'فارغ (Tare)', 'صافي (Net)', 'الوحدة'].forEach(function (t, i) { cell(i, t, y, headH, true, '#e8e8e8'); });
+      rptCols().forEach(function (t, i) { cell(i, t, y, headH, true, '#e8e8e8'); });
       y += headH;
     }
     newPage();
@@ -2176,15 +2431,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if (n !== null) { if (unit === 'جم') { totG += n; hg = true; } else { totK += n; hk = true; } }
       cell(0, i, y, rowH); cell(1, m.c || '—', y, rowH); cell(2, m.n, y, rowH);
       cell(3, isNaN(g) ? '—' : fmt(g), y, rowH); cell(4, isNaN(t) ? '—' : fmt(t), y, rowH);
-      cell(5, n === null ? '—' : fmt(n), y, rowH, true, '#f1f7e8'); cell(6, unit, y, rowH);
+      cell(5, n === null ? '—' : fmt(n), y, rowH, true, '#f1f7e8'); cell(6, unitL(unit), y, rowH);
       y += rowH;
     });
     var parts = [];
-    if (hg) parts.push(fmt(totG) + ' جم');
-    if (hk) parts.push(fmt(totK) + ' كجم');
+    if (hg) parts.push(fmt(totG) + ' ' + unitL('جم'));
+    if (hk) parts.push(fmt(totK) + ' ' + unitL('كجم'));
     if (y + 70 > H - M) newPage();
-    c.fillStyle = '#111'; c.font = 'bold 32px ' + font; c.textAlign = 'right';
-    c.fillText('إجمالي الصافي: ' + (parts.join(' + ') || '—'), W - M, y + 45);
+    c.fillStyle = '#111'; c.font = 'bold 32px ' + font; c.textAlign = rtl ? 'right' : 'left';
+    c.fillText(t('totalNet') + (parts.join(' + ') || '—'), x0, y + 45);
     pages.forEach(function (pg, k) {
       var cx = pg.getContext('2d'); cx.fillStyle = '#777'; cx.font = '22px ' + font; cx.textAlign = 'center';
       cx.fillText((k + 1) + ' / ' + pages.length, W / 2, H - 40);
@@ -2215,14 +2470,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
         var nodes = files.map(function (f) {
           var im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = f.name; return im;
         });
-        files.forEach(function (f) { nodes.push(linkNode(f, f.name, 'تحميل الصورة')); });
-        showOv('اضغط مطوّلاً على الصورة واختار حفظ أو مشاركة. لو مفيش، افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح) وجرّب تاني.', nodes);
+        files.forEach(function (f) { nodes.push(linkNode(f, f.name, t('dlImage'))); });
+        showOv(t('imgHint'), nodes);
       }
       if (ok && navigator.canShare && navigator.share && navigator.canShare({ files: files })) {
-        navigator.share({ files: files, title: 'جرد الخامات' }).then(function () {
-          toast('تمت المشاركة ✓', 3000);
+        navigator.share({ files: files, title: t('rptTitle') }).then(function () {
+          toast(t('shared'), 3000);
         }).catch(function (err) {
-          if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2500); return; }
+          if (err && err.name === 'AbortError') { toast(t('shareCancelled'), 2500); return; }
           fallback();
         });
       } else fallback();
@@ -2255,6 +2510,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return (neg ? '-' : '') + p.join('.');
   }
+  function stkUnit(u) { return u === 'جم' ? 'g' : (u === 'كجم' ? 'kg' : (u || '')); }
   function stkToday() {
     var d = new Date();
     function two(x) { return (x < 10 ? '0' : '') + x; }
@@ -2284,11 +2540,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var html = '<div class="stk" style="width:' + W + 'mm;height:' + H + 'mm;padding:' + L.pad.toFixed(2) + 'mm">' +
       '<div class="stk-name" dir="auto" style="font-size:' + L.nFs.toFixed(2) + 'mm;line-height:' + (L.lh / L.nFs).toFixed(3) + '">' + escH(d.n) + '</div>' +
       '<div class="stk-g">';
-    [['قائم', d.g, 0], ['فارغ', d.t, 0], ['صافي', d.net, 1]].forEach(function (r) {
+    [['Gross', d.g, 0], ['Tare', d.t, 0], ['Net', d.net, 1]].forEach(function (r) {
+      var u = stkUnit(d.u);
       html += '<div class="stk-r' + (r[2] ? ' net' : '') + '" style="height:' + L.rh.toFixed(2) + 'mm">' +
         '<span class="k" style="font-size:' + L.keyFs.toFixed(2) + 'mm">' + r[0] + '</span>' +
         '<span class="v" style="font-size:' + (r[2] ? L.netFs : L.valFs).toFixed(2) + 'mm">' + stkNum(r[1]) +
-        '<i style="font-size:' + (L.keyFs * 0.95).toFixed(2) + 'mm">' + escH(d.u) + '</i></span></div>';
+        (u ? '<i style="font-size:' + (L.keyFs * 0.95).toFixed(2) + 'mm">' + escH(u) + '</i>' : '') + '</span></div>';
     });
     html += '</div>';
     if (stk.date) html += '<div class="stk-d" style="font-size:' + L.dateFs.toFixed(2) + 'mm">' + stkToday() + '</div>';
@@ -2350,7 +2607,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var prev = document.getElementById('stkPrev'), info = document.getElementById('stkInfo');
     document.getElementById('stkDlBox').innerHTML = '';
     if (!list.length) {
-      prev.innerHTML = '<div class="stk-empty">مفيش خامات مسجّلة بأرقام. سجّل القائم والفارغ الأول وبعدين اطبع الاستيكرات.</div>';
+      prev.innerHTML = '<div class="stk-empty">' + t('stkEmpty1') + '</div>';
       info.textContent = '';
       return;
     }
@@ -2358,15 +2615,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       return '<div class="stk-hold">' + stkItemHTML(stkData(m), stk.w, stk.h) + '</div>';
     }).join('');
     if (!stkPicked().length) {
-      prev.innerHTML = '<div class="stk-empty">اختار خامة واحدة على الأقل من القائمة تحت.</div>';
+      prev.innerHTML = '<div class="stk-empty">' + t('stkEmpty2') + '</div>';
       info.textContent = '';
       return;
     }
     var pages = stkPages(), copies = stkExpanded().length, picked = stkPicked().length;
-    var txt = copies + ' استيكر' + (copies !== picked ? ' (' + picked + ' خامة)' : '');
-    var dim = '\u2066' + stk.w + '×' + stk.h + ' مم\u2069';
-    if (stk.mode === 'a4') txt += ' — ' + pages[0].items.length + ' في الورقة، ' + pages.length + ' ورقة A4 (' + dim + ')';
-    else txt += ' — صفحة لكل استيكر ' + dim;
+    var txt = t('stkInfo1', { c: copies, s: copies !== picked ? t('stkInfoMats', { p: picked }) : '' });
+    var dim = '\u2066' + stk.w + '×' + stk.h + ' ' + t('mm') + '\u2069';
+    if (stk.mode === 'a4') txt += t('stkInfoA4', { per: pages[0].items.length, pg: pages.length, dim: dim });
+    else txt += t('stkInfoLbl', { dim: dim });
     info.textContent = txt;
   }
 
@@ -2387,11 +2644,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var same = vals.length > 0 && vals.every(function (v) { return v === vals[0]; });
     var all = document.getElementById('stkCopiesAll');
     all.value = same ? vals[0] : '';
-    all.placeholder = same ? '' : 'مختلف';
+    all.placeholder = same ? '' : t('mixed');
   }
   function stkSelInfo() {
     var list = stkScopeList(), n = stkPicked().length;
-    document.getElementById('stkSelInfo').textContent = n === list.length ? (list.length + ' خامة (الكل)' ) : (n + ' من ' + list.length);
+    document.getElementById('stkSelInfo').textContent = n === list.length ? t('selInfoAll', { n: list.length }) : t('selInfoSome', { n: n, tot: list.length });
   }
   function stkCopiesList() {
     var box = document.getElementById('stkCopList'), list = stkScopeList();
@@ -2433,15 +2690,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   });
   document.getElementById('stkCopiesApply').addEventListener('click', function () {
     var v = parseInt(document.getElementById('stkCopiesAll').value, 10);
-    if (isNaN(v) || v < 1) { toast('اكتب عدد النسخ'); return; }
+    if (isNaN(v) || v < 1) { toast(t('enterCopies')); return; }
     v = Math.min(99, v);
     stkPicked().forEach(function (m) { state.copies[m.key] = v; });
     save(); stkCopiesList(); stkPreview();
-    toast('عدد النسخ: ' + v + ' للمحدّد', 1800);
+    toast(t('copiesSet', { v: v }), 1800);
   });
 
   function stkOpen(key) {
-    if (key && !entryOf(key)) { toast('سجّل القائم والفارغ الأول عشان يطلع استيكر', 2600); return; }
+    if (key && !entryOf(key)) { toast(t('needNumbers'), 2600); return; }
     stk.scope = key || null; stk.sel = null;
     document.getElementById('stkov').style.display = 'flex';
     stkSync(); stkCopiesList(); stkPreview();
@@ -2484,7 +2741,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     return pages;
   }
   document.getElementById('stkPrint').addEventListener('click', function () {
-    if (!stkPrepPrint()) { toast('مفيش خامات مسجلة'); return; }
+    if (!stkPrepPrint()) { toast(t('noEntered')); return; }
     setTimeout(function () { window.print(); }, 150);
   });
   window.addEventListener('afterprint', function () { document.body.classList.remove('stk-print'); });
@@ -2534,21 +2791,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     c.lineWidth = Math.max(1, 0.25 * S); c.stroke();
 
     var keyFs = L.keyFs * S, rh = (rowsBot - rowsTop) / 3;
-    c.direction = 'rtl';
-    [['قائم', d.g, 0], ['فارغ', d.t, 0], ['صافي', d.net, 1]].forEach(function (r, i) {
+    c.direction = 'ltr';
+    [['Gross', d.g, 0], ['Tare', d.t, 0], ['Net', d.net, 1]].forEach(function (r, i) {
       var vFs = (r[2] ? L.netFs : L.valFs) * S;
       var base = rowsTop + rh * i + rh * 0.5 + vFs * 0.34;
+      var unit = stkUnit(d.u);
       c.font = '700 ' + keyFs.toFixed(1) + 'px ' + STK_FONT;
-      c.textAlign = 'right';
-      c.fillText(r[0], w - pad, base);
-      c.font = '700 ' + (keyFs * 0.95).toFixed(1) + 'px ' + STK_FONT;
       c.textAlign = 'left';
-      var unitW = c.measureText(d.u).width;
-      c.fillText(d.u, pad, base);
+      c.fillText(r[0], pad, base);
+      c.textAlign = 'right';
+      var off = w - pad;
+      if (unit) {
+        c.font = '700 ' + (keyFs * 0.95).toFixed(1) + 'px ' + STK_FONT;
+        c.fillText(unit, off, base);
+        off -= c.measureText(unit).width + 0.6 * S;
+      }
       c.font = '800 ' + vFs.toFixed(1) + 'px ' + STK_FONT;
-      c.direction = 'ltr';
-      c.fillText(stkNum(r[1]), pad + unitW + 0.6 * S, base);
-      c.direction = 'rtl';
+      c.fillText(stkNum(r[1]), off, base);
     });
     if (stk.date) {
       c.font = '700 ' + (L.dateFs * S).toFixed(1) + 'px ' + STK_FONT;
@@ -2622,13 +2881,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   }
 
   function stkFileName(ext) {
-    return 'استيكرات ' + stk.w + 'x' + stk.h + 'مم ' + new Date().toISOString().slice(0, 10) + '.' + ext;
+    return t('stkFilePre') + stk.w + 'x' + stk.h + t('mm') + ' ' + new Date().toISOString().slice(0, 10) + '.' + ext;
   }
   document.getElementById('stkPdf').addEventListener('click', function () {
-    if (!stkPicked().length) { toast('اختار خامة واحدة على الأقل'); return; }
-    var btn = this; btn.disabled = true; btn.textContent = '… بنجهّز';
+    if (!stkPicked().length) { toast(t('pickOne')); return; }
+    var btn = this; btn.disabled = true; btn.textContent = t('preparing');
     stkMakePdf(400).then(function (blob) {
-      btn.disabled = false; btn.textContent = '⬇ تنزيل PDF';
+      btn.disabled = false; btn.textContent = t('dlPdf');
       if (!blob) return;
       window.__stkLastPdf = blob; // test hook
       var name = stkFileName('pdf'), url = URL.createObjectURL(blob);
@@ -2639,17 +2898,128 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       box.innerHTML = '';
       var link = document.createElement('a');
       link.className = 'stkdl'; link.href = url; link.download = name; link.target = '_blank';
-      link.textContent = 'لو التحميل ما اشتغلش: دوس هنا (' + name + ')';
+      link.textContent = t('dlFallback') + ' (' + name + ')';
       box.appendChild(link);
-      toast('الـ PDF جاهز ✓', 2500);
+      toast(t('pdfReady'), 2500);
     }, function () {
-      btn.disabled = false; btn.textContent = '⬇ تنزيل PDF';
-      toast('حصلت مشكلة، جرّب تاني', 2500);
+      btn.disabled = false; btn.textContent = t('dlPdf');
+      toast(t('errRetry'), 2500);
+    });
+  });
+
+  /* --- PNG export: one high-resolution PNG per sticker (zip / share, phone-friendly) --- */
+  function stkSafeName(s) {
+    var x = String(s || 'sticker').replace(/[\\/:*?"<>|\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim();
+    return (x || 'sticker').slice(0, 60);
+  }
+  function stkMakePngs(dpi) {
+    var list = stkExpanded();
+    if (!list.length) return Promise.resolve(null);
+    var S = (dpi || 400) / 25.4, out = [], done = 0;
+    return new Promise(function (resolve) {
+      list.forEach(function (d, idx) {
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(stk.w * S); cv.height = Math.round(stk.h * S);
+        stkDraw(cv.getContext('2d'), d, stk.w, stk.h, S);
+        cv.toBlob(function (b) {
+          if (!b) { resolve(null); return; }
+          out[idx] = { name: ('00' + (idx + 1)).slice(-2) + ' - ' + stkSafeName(d.n) + '.png', blob: b };
+          if (++done === list.length) resolve(out);
+        }, 'image/png');
+      });
+    });
+  }
+  var stkCrcTab = null;
+  function stkCrc32(b) {
+    if (!stkCrcTab) {
+      stkCrcTab = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        stkCrcTab[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < b.length; i++) crc = stkCrcTab[(crc ^ b[i]) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function stkU16(v) { return [v & 255, (v >>> 8) & 255]; }
+  function stkU32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+  function stkZip(files) {
+    /* store-only zip (PNG data is already compressed); entry names are UTF-8 (flag bit 11) */
+    var enc = new TextEncoder(), parts = [], central = [], pos = 0;
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), crc = stkCrc32(f.bytes), sz = f.bytes.length;
+      var head = stkU32(0x04034b50).concat(stkU16(20), stkU16(0x0800), stkU16(0), stkU16(0), stkU16(0x21),
+        stkU32(crc), stkU32(sz), stkU32(sz), stkU16(nm.length), stkU16(0));
+      central.push({ nm: nm, crc: crc, sz: sz, off: pos });
+      parts.push(new Uint8Array(head), nm, f.bytes);
+      pos += head.length + nm.length + sz;
+    });
+    var cdStart = pos;
+    central.forEach(function (e) {
+      var cd = stkU32(0x02014b50).concat(stkU16(20), stkU16(20), stkU16(0x0800), stkU16(0), stkU16(0), stkU16(0x21),
+        stkU32(e.crc), stkU32(e.sz), stkU32(e.sz), stkU16(e.nm.length), stkU16(0), stkU16(0), stkU16(0), stkU16(0),
+        stkU32(0), stkU32(e.off));
+      parts.push(new Uint8Array(cd), e.nm);
+      pos += cd.length + e.nm.length;
+    });
+    var end = stkU32(0x06054b50).concat(stkU16(0), stkU16(0), stkU16(central.length), stkU16(central.length),
+      stkU32(pos - cdStart), stkU32(cdStart), stkU16(0));
+    parts.push(new Uint8Array(end));
+    return new Blob(parts, { type: 'application/zip' });
+  }
+  function stkDlShow(url, name, shareFiles) {
+    var box = document.getElementById('stkDlBox');
+    box.innerHTML = '';
+    var link = document.createElement('a');
+    link.className = 'stkdl'; link.href = url; link.download = name; link.target = '_blank';
+    link.textContent = t('dlFallback') + ' (' + name + ')';
+    box.appendChild(link);
+    if (shareFiles && shareFiles.length && navigator.canShare && navigator.share) {
+      try {
+        if (navigator.canShare({ files: shareFiles })) {
+          var sh = document.createElement('button');
+          sh.type = 'button'; sh.className = 'stkdl'; sh.textContent = t('shareImgs');
+          sh.addEventListener('click', function () { navigator.share({ files: shareFiles }).catch(function () {}); });
+          box.appendChild(sh);
+        }
+      } catch (e) {}
+    }
+  }
+  document.getElementById('stkPng').addEventListener('click', function () {
+    if (!stkPicked().length) { toast(t('pickOne')); return; }
+    var btn = this; btn.disabled = true; btn.textContent = t('preparing');
+    stkMakePngs(400).then(function (pngs) {
+      if (!pngs) throw new Error('no-png');
+      return Promise.all(pngs.map(function (p) {
+        return p.blob.arrayBuffer().then(function (ab) { return { name: p.name, bytes: new Uint8Array(ab) }; });
+      }));
+    }).then(function (fs) {
+      btn.disabled = false; btn.textContent = t('dlPng');
+      var blob, name;
+      if (fs.length === 1) { blob = new Blob([fs[0].bytes], { type: 'image/png' }); name = fs[0].name; }
+      else { blob = stkZip(fs); name = stkFileName('png').replace(/\.png$/, '.zip'); }
+      window.__stkLastPng = blob; // test hook
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); }, 4000);
+      var shareFiles = fs.map(function (f) { return new File([f.bytes], f.name, { type: 'image/png' }); });
+      stkDlShow(url, name, shareFiles);
+      toast(t('pngReady'), 2500);
+    }, function () {
+      btn.disabled = false; btn.textContent = t('dlPng');
+      toast(t('errRetry'), 2500);
     });
   });
 
   window.__stkMakePdf = stkMakePdf; // test hook
   window.__stkPrepPrint = stkPrepPrint; // test hook
+  window.__stkMakePngs = stkMakePngs; // test hook
+  window.__stkZip = stkZip; // test hook
+  window.__setLang = function (l) { state.lang = l; save(); applyLang(); }; // test hook
+  window.__setTheme = function (m) { state.theme = m; save(); applyTheme(); }; // test hook
   // Test hook: ?stk=1 opens the sticker sheet (used for visual verification only)
   if (/[?&]stk=1/.test(location.search)) { setTimeout(function () { stkOpen(null); }, 80); }
 
@@ -2717,14 +3087,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     t.className = 'small';
     t.textContent = msg;
     var again = document.createElement('button');
-    again.className = 'dl'; again.type = 'button'; again.textContent = 'جرّب ملف تاني';
+    again.className = 'dl'; again.type = 'button'; again.textContent = t('tryAnother');
     again.onclick = function () { document.getElementById('ov').style.display = 'none'; document.getElementById('btnImp').click(); };
     showOv(title, [t, again]);
   }
 
   document.getElementById('btnImp').addEventListener('click', function () {
     var list = impEntries();
-    if (!list.length) { toast('سجّل أرقام الأول'); return; }
+    if (!list.length) { toast(t('enterNums')); return; }
     var inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = '.xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv,.txt,' +
@@ -2736,11 +3106,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       'text/csv,text/comma-separated-values,text/tab-separated-values,text/plain,application/octet-stream';
     inp.style.display = 'none';
     var pick = document.createElement('button');
-    pick.className = 'dl'; pick.type = 'button'; pick.textContent = 'اختار ملف الإكسل';
+    pick.className = 'dl'; pick.type = 'button'; pick.textContent = t('pickExcel');
     pick.onclick = function () { inp.click(); };
     inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) readImp(f, list); };
-    showOv('هنكتب أرقام الصفحة في عمود Actual في الملف ده، واللي اتغير بس. باقي الملف زي ما هو.' +
-      ' بيقبل xlsx و xlsm و xls و xlsb و ods و csv.', [pick, inp]);
+    showOv(t('impIntro'), [pick, inp]);
   });
 
   function readImp(file, list) {
@@ -2748,7 +3117,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     imp.ext = fileExt(imp.name);
     imp.plan = null;
     var r = new FileReader();
-    r.onerror = function () { impFail('مش عارف أقرا الملف', 'الملف مش اتقري من الجهاز. جرّب تختاره تاني.'); };
+    r.onerror = function () { impFail(t('cantRead'), t('cantReadDevice')); };
     r.onload = function () {
       var bytes = new Uint8Array(r.result);
       var fmt = 'unknown';
@@ -2767,27 +3136,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
           imp.plan = XLUpd.planCSV(d.text, list, XLUpd.sniffDelim(d.text), { bytes: bytes, enc: d.enc });
           impPreview();
         } catch (e) {
-          impFail('مش عارف أقرا الملف', 'الملف نصي بس مش عارف أفهم أعمدته. اتأكد إنه ملف Excel أو CSV.');
+          impFail(t('cantRead'), t('csvNoCols'));
         }
         return;
       }
 
       if (fmt === 'unknown') {
-        impFail('مش عارف أقرا الملف', 'الملف ده مش ملف Excel ولا CSV. جرّب تحفظه من Excel بصيغة xlsx أو xls.');
+        impFail(t('cantRead'), t('notExcel'));
         return;
       }
 
-      showOv('بنجهّز قارئ الصيغة ' + ((FMT[fmt] || {}).label || fmt) + '...', []);
+      showOv(t('prepReader', { f: fmtLabel(fmt) }), []);
       ensureLib().then(function (XLSX) {
         try {
           imp.plan = XLUpd.planSheet(bytes, list, XLSX, fmt);
           impPreview();
         } catch (e) {
-          impFail('مش عارف أقرا الملف', 'الملف مفتوح، بس مفيش فيه جدول أرقام أقدر أقراه.');
+          impFail(t('cantRead'), t('noTable'));
         }
       }).catch(function () {
-        impFail('مش عارف أحمّل قارئ الصيغة دي', 'الصيغة ' + ((FMT[fmt] || {}).label || fmt) +
-          ' محتاجة تحميل قارئ مرة واحدة. اتأكد إن فيه نت وجرّب تاني، أو احفظ الملف من Excel بصيغة xlsx.');
+        impFail(t('noReaderTitle'), t('noReaderMsg', { f: fmtLabel(fmt) }));
       });
     };
     r.readAsArrayBuffer(file);
@@ -2799,9 +3167,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var outExt = p.outExt || imp.ext || meta.ext;
 
     var u = document.createElement('div'); u.className = 'u';
-    var lab = document.createElement('span'); lab.textContent = 'أرقام الملف بالـ:'; u.appendChild(lab);
+    var lab = document.createElement('span'); lab.textContent = t('fileNumsIn'); u.appendChild(lab);
     ['كجم', 'جم'].forEach(function (v) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = v === 'كجم' ? t('unitKG') : t('unitG');
       if (imp.unit === v) b.className = 'on';
       b.onclick = function () { imp.unit = v; impPreview(); };
       u.appendChild(b);
@@ -2810,35 +3178,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
     var noData = p.dataRows.filter(function (d) { return !d.entry; }).length;
     var sum = document.createElement('div'); sum.className = 'small';
-    sum.innerHTML = 'الملف: <b>' + escH(imp.name) + '</b> — ' + escH(meta.label) + '<br>' +
-      'صفوف فيها بيانات: ' + p.dataRows.length + '<br>' +
-      'أصناف هتتحدّث: <b>' + ch.length + '</b><br>' +
-      'في الملف ومش متسجل في الصفحة: ' + noData +
-      (p.unmatched.length ? '<br>في الصفحة ومش في الملف: ' + p.unmatched.length : '') +
-      (p.headerNum ? '' : '<br>مفيش عنوان Actual في الملف، فاستخدمت العمود ' + colName(p.cols.actual) + '.') +
-      (p.kind === 'sheet' ? '<br>الصيغة دي بتتقرا وتتكتب ببرنامج تحويل: الأرقام والبيانات زي ما هي، وممكن التنسيق والألوان يبسطوا شوية. لو عايز الملف زي ما هو بالحرف، احفظه xlsx من Excel.' : '') +
-      (p.hasFormulas && (p.bookType === 'xls' || p.bookType === 'xlsb') ? '<br>الملف فيه معادلات، وصيغة ' + escH(outExt) + ' مش بتحفظ المعادلات: عمود الفرق بيتحول لرقم محسوب بالقيمة الجديدة (صح، بس مش معادلة).' : '') +
-      (p.kind === 'csv' ? '<br>ملف نصي: بيتغير رقم عمود Actual بس، وباقي النص زي ما هو.' : '');
+    sum.innerHTML = t('sumFile') + '<b>' + escH(imp.name) + '</b> — ' + escH(fmtLabel(imp.fmt)) + '<br>' +
+      t('sumRows') + p.dataRows.length + '<br>' +
+      t('sumWill') + '<b>' + ch.length + '</b><br>' +
+      t('sumNoData') + noData +
+      (p.unmatched.length ? '<br>' + t('sumUnmatched') + p.unmatched.length : '') +
+      (p.headerNum ? '' : '<br>' + t('sumNoHead', { c: colName(p.cols.actual) })) +
+      (p.kind === 'sheet' ? '<br>' + t('sumSheet') : '') +
+      (p.hasFormulas && (p.bookType === 'xls' || p.bookType === 'xlsb') ? '<br>' + t('sumFormulas', { e: escH(outExt) }) : '') +
+      (p.kind === 'csv' ? '<br>' + t('sumCsv') : '');
     nodes.push(sum);
 
     if (ch.length) {
       var wrap = document.createElement('div'); wrap.className = 'scroll';
-      wrap.innerHTML = '<table><thead><tr><th>الصنف</th><th>الكود</th><th>قديم</th><th>جديد</th></tr></thead><tbody>' +
+      wrap.innerHTML = '<table><thead><tr><th>' + t('colMat') + '</th><th>' + t('colCode') + '</th><th>' + t('colOld') + '</th><th>' + t('colNew') + '</th></tr></thead><tbody>' +
         ch.slice(0, 300).map(function (c) {
           return '<tr><td class="nm">' + escH((c.d.entry && c.d.entry.name) || c.d.name || '—') + '</td><td>' + escH((c.d.entry && c.d.entry.code) || c.d.code || '—') + '</td><td>' +
             (c.oldVal === null ? '—' : fmt(c.oldVal)) + '</td><td><b>' + fmt(c.newVal) + '</b></td></tr>';
         }).join('') + '</tbody></table>';
       nodes.push(wrap);
       var dl = document.createElement('button');
-      dl.className = 'dl'; dl.type = 'button'; dl.textContent = '⬇ نزّل الملف بعد التعديل (' + outExt + ')';
+      dl.className = 'dl'; dl.type = 'button'; dl.textContent = t('dlUpdated', { e: outExt });
       dl.onclick = impDownload;
       nodes.push(dl);
     } else {
       var msg = document.createElement('div'); msg.className = 'small';
-      msg.textContent = 'مفيش أرقام مختلفة: الأرقام اللي في الصفحة هي هي اللي في الملف، أو مفيش صنف مشترك بينهم.';
+      msg.textContent = t('noChanges');
       nodes.push(msg);
     }
-    showOv('عمود Actual بس هو اللي بيتغير. لو الأرقام طلعت بفرق 1000، غيّر الوحدة فوق.', nodes);
+    showOv(t('onlyActual'), nodes);
   }
 
   function impDownload() {
@@ -2849,29 +3217,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       else if (p.kind === 'sheet') out = XLUpd.applySheet(p, imp.unit, window.XLSX);
       else if (p.kind === 'csv') out = XLUpd.applyCSV(p, imp.unit);
       else throw new Error('kind');
-    } catch (e) { toast('حصلت مشكلة في تعديل الملف', 2500); return; }
+    } catch (e) { toast(t('impErr'), 2500); return; }
 
     var blob = new Blob([out], { type: meta.mime });
-    var fname = baseName(imp.name) + ' - محدّث.' + outExt;
+    var fname = baseName(imp.name) + t('updatedSuffix') + outExt;
     var file = null;
     try { file = new File([blob], fname, { type: blob.type }); } catch (e) {}
     function fallback() {
       var url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fname; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
-      showOv('لو التحميل ما اشتغلش، نزّل من هنا:', [linkNode(blob, fname, 'تحميل الملف')]);
+      showOv(t('dlHere'), [linkNode(blob, fname, t('dlFile'))]);
     }
     if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: 'جرد الخامات' }).then(function () {
-        toast('الملف جاهز ✓', 2500);
+      navigator.share({ files: [file], title: t('rptTitle') }).then(function () {
+        toast(t('fileReady'), 2500);
       }).catch(function (err) {
-        if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2000); return; }
+        if (err && err.name === 'AbortError') { toast(t('shareCancelled'), 2000); return; }
         fallback();
       });
     } else fallback();
   }
 
-  render();
+  applyTheme();
+  applyLang();
 })();
 </script>
 </body>
