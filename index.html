@@ -25,7 +25,7 @@
     background: radial-gradient(1200px 600px at 80% -10%, #1d2a4d 0%, var(--bg) 55%) fixed, var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 158px;
+    padding-bottom: 232px;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
 
@@ -142,16 +142,18 @@
 
   .addtop { display:flex; gap:8px; margin:0 0 12px; }
   .addtop button { flex:1; padding:13px 10px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
-  .fab { position:fixed; left:16px; bottom:190px; z-index:60; width:58px; height:58px; border-radius:50%; border:none; background:var(--gold); color:#20160a; font-size:2rem; font-weight:800; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.5); cursor:pointer; }
+  .fab { position:fixed; left:16px; bottom:222px; z-index:60; width:58px; height:58px; border-radius:50%; border:none; background:var(--gold); color:#20160a; font-size:2rem; font-weight:800; line-height:1; box-shadow:0 8px 24px rgba(0,0,0,.5); cursor:pointer; }
   .delbtn { padding:6px 12px; border-radius:8px; font-size:.75rem; background:transparent; color:var(--red); border:1px solid rgba(248,113,113,.4); cursor:pointer; }
   .delconf { display:flex; gap:6px; align-items:center; margin-top:10px; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.4); border-radius:10px; padding:8px; font-size:.8rem; }
   .delconf span { flex:1; }
   .delconf button { padding:7px 12px; border-radius:8px; border:none; font-family:inherit; font-weight:700; cursor:pointer; }
   .delconf .yes { background:var(--red); color:#2a0a0a; }
   .delconf .no { background:var(--card2); color:var(--text); }
+  .stkrow { display:flex; margin-top:10px; }
+  .stkbtn { margin-right:auto; padding:8px 14px; border-radius:10px; font-size:.78rem; font-family:inherit; font-weight:700; background:linear-gradient(160deg,#2a3a63,#1b2540); color:var(--gold2); border:1px solid var(--gold); cursor:pointer; }
   .delrow { display:flex; margin-top:10px; }
   .delrow .delbtn { margin-right:auto; }
-  .undobar { position:fixed; left:50%; transform:translateX(-50%); bottom:200px; z-index:98; display:none; align-items:center; gap:12px; background:#2b3558; color:#fff; padding:10px 16px; border-radius:14px; font-size:.85rem; width:max-content; max-width:92vw; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .undobar { position:fixed; left:50%; transform:translateX(-50%); bottom:228px; z-index:98; display:none; align-items:center; gap:12px; background:#2b3558; color:#fff; padding:10px 16px; border-radius:14px; font-size:.85rem; width:max-content; max-width:92vw; box-shadow:0 10px 30px rgba(0,0,0,.5); }
   .undobar button { background:var(--gold); color:#20160a; border:none; border-radius:8px; padding:6px 14px; font-weight:800; font-family:inherit; cursor:pointer; }
   .delfoot { text-align:center; margin:14px 0; }
   .delfoot button { background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:10px; padding:8px 14px; font-family:inherit; font-size:.78rem; cursor:pointer; }
@@ -243,6 +245,118 @@
 #ov .hint{background:#2a2410;border:1px solid #e8b84a;border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.7;font-size:14px}
 #ov a.dl,#ov button.dl,#ov button.cp,#ov button.cl{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #e8b84a;background:#1a2036;color:#fff;font-size:15px;text-align:center;text-decoration:none;font-family:inherit}
 #ov img{width:100%;background:#fff;margin:8px 0;border-radius:6px}
+
+  /* ===== Stickers (thermal labels) ===== */
+  #stickerarea { display: none; }
+  .dock .in .stk {
+    background: linear-gradient(160deg, #2a3a63, #1b2540); color: var(--gold2);
+    border: 1px solid var(--gold); border-radius: 14px;
+  }
+  .dock .in button { font-size: .88rem; padding: 14px 5px; }
+  #stkov { position: fixed; inset: 0; z-index: 96; background: rgba(5,9,20,.86); display: none; align-items: flex-end; justify-content: center; }
+  #stkov .sheet {
+    width: 100%; max-width: 720px; max-height: 94vh; overflow: auto; background: var(--card);
+    border-radius: 20px 20px 0 0; border: 1px solid var(--line);
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  #stkov h3 { color: var(--gold2); margin-bottom: 12px; display: flex; align-items: center; font-size: 1.05rem; }
+  #stkov h3 .x { margin-right: auto; background: transparent; border: none; color: var(--muted); font-size: 1.7rem; cursor: pointer; line-height: 1; }
+  #stkov .stk-lbl { font-size: .78rem; color: var(--muted); margin: 10px 0 6px; }
+  #stkov .stk-sizes, #stkov .stk-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  #stkov .stk-sizes button {
+    direction: ltr; unicode-bidi: isolate;
+    flex: 1 1 auto; min-width: 68px; padding: 9px 6px; border-radius: 10px; font-family: inherit;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); font-size: .82rem; cursor: pointer;
+  }
+  #stkov .stk-modes button {
+    flex: 1 1 100%; padding: 10px 8px; border-radius: 10px; font-family: inherit;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); font-size: .84rem; cursor: pointer; text-align: right;
+  }
+  #stkov .stk-sizes button.on, #stkov .stk-modes button.on { background: var(--card2); color: var(--gold2); border-color: var(--gold); font-weight: 700; }
+  #stkov .stk-custom { display: flex; gap: 8px; align-items: center; margin-top: 9px; font-size: .85rem; color: var(--muted); }
+  #stkov .stk-selrow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  #stkov .stk-selrow button {
+    padding: 8px 12px; border-radius: 10px; font-family: inherit; font-size: .8rem; font-weight: 700;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); cursor: pointer;
+  }
+  #stkov .stk-selinfo { margin-right: auto; font-size: .76rem; color: var(--gold2); }
+  #stkov .stk-copies-all { display: flex; gap: 8px; align-items: center; }
+  #stkov .stk-copies-all input {
+    width: 84px; padding: 9px; font-size: .95rem; font-weight: 700; text-align: center; font-family: inherit;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; outline: none;
+  }
+  #stkov .stk-copies-all button {
+    flex: 1; padding: 9px; border-radius: 10px; font-family: inherit; font-size: .82rem; font-weight: 700;
+    background: var(--card2); color: var(--gold2); border: 1px solid var(--gold); cursor: pointer;
+  }
+  #stkov .stk-cplist { max-height: 34vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; background: var(--bg); }
+  #stkov .stk-cp { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  #stkov .stk-cp:last-child { border-bottom: none; }
+  #stkov .stk-cp.off .nm, #stkov .stk-cp.off .cd { opacity: .4; }
+  #stkov .stk-cp .nm { flex: 1; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #stkov .stk-cp .cd { font-size: .66rem; color: var(--muted); direction: ltr; }
+  #stkov .stk-cp input[type=checkbox] { width: 20px; height: 20px; accent-color: #e8b34b; flex: none; }
+  #stkov .stk-cp input[type=number] {
+    width: 58px; padding: 7px; text-align: center; font-size: .9rem; font-weight: 700; font-family: inherit;
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; outline: none;
+  }
+  #stkov .stk-custom input {
+    width: 84px; padding: 9px; font-size: .95rem; font-weight: 700; text-align: center; font-family: inherit;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; outline: none; direction: ltr;
+  }
+  #stkov .stk-chk { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: .84rem; color: var(--muted); }
+  #stkov .stk-chk input { width: 18px; height: 18px; accent-color: #e8b34b; }
+  #stkov .stk-prev-h { font-size: .74rem; color: var(--muted); margin: 12px 0 6px; }
+  #stkov .stk-prev {
+    background: #0a0f1d; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  #stkov .stk-hold { background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); max-width: 100%; overflow: hidden; }
+  #stkov .stk-empty { color: var(--muted); font-size: .85rem; text-align: center; padding: 20px 6px; }
+  #stkov .stk-info { font-size: .78rem; color: var(--gold2); margin: 8px 0 2px; text-align: center; min-height: 1.1em; }
+  #stkov .stk-btns { display: flex; gap: 8px; margin-top: 12px; position: sticky; bottom: 0; background: var(--card); padding: 10px 0 4px; box-shadow: 0 -8px 16px rgba(10,15,29,.9); }
+  #stkov input[type=number]::-webkit-outer-spin-button, #stkov input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #stkov .stk-btns button {
+    flex: 1; padding: 14px 8px; border: none; border-radius: 12px; font-family: inherit;
+    font-weight: 800; font-size: .95rem; cursor: pointer;
+  }
+  #stkov #stkPrint { background: var(--gold); color: #20160a; }
+  #stkov #stkPdf { background: var(--card2); color: var(--gold2); border: 1px solid var(--gold); }
+  #stkov .stk-hint { font-size: .72rem; color: var(--muted); line-height: 1.8; margin-top: 10px; }
+  #stkov a.stkdl { display: block; text-align: center; margin-top: 10px; padding: 11px; border-radius: 12px; border: 1px solid var(--gold); color: #fff; text-decoration: none; font-size: .9rem; background: #1a2036; }
+
+  /* the label itself: black on white, exact mm */
+  #stickerarea .stkpage, #stkov .stk {
+    position: relative; background: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+    color: #000; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .stk {
+    display: flex; flex-direction: column; box-sizing: border-box;
+    background: #fff; color: #000; border: 0.3mm solid #000; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .stk .stk-name { font-weight: 800; line-height: 1.06; text-align: center; max-height: 2.2em; overflow: hidden; }
+  .stk .stk-g { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; margin-top: 1.1mm; border-top: 0.25mm solid #000; padding-top: 0.8mm; }
+  .stk .stk-r { display: flex; justify-content: space-between; align-items: center; line-height: 1.02; white-space: nowrap; }
+  .stk .stk-r .k { font-weight: 700; }
+  .stk .stk-r .v { font-weight: 800; }
+  .stk .stk-r .v i { font-style: normal; font-weight: 700; margin-right: 0.4mm; }
+  .stk .stk-r.net .v { font-weight: 800; }
+  .stk .stk-d { font-size: 2.4mm; line-height: 1.1; text-align: left; direction: ltr; }
+
+  @media print {
+    body.stk-print { background: #fff !important; padding: 0 !important; min-height: 0 !important; margin: 0 !important; }
+    body.stk-print #stickerarea { margin: 0 !important; padding: 0 !important; }
+    body.stk-print .wrap, body.stk-print .dock, body.stk-print .fab, body.stk-print .toast,
+    body.stk-print #ov, body.stk-print #addov, body.stk-print #stkov, body.stk-print .undobar,
+    body.stk-print #printarea { display: none !important; }
+    body.stk-print #stickerarea { display: block !important; }
+    body.stk-print #stickerarea .stkpage { page-break-after: always; break-after: page; margin: 0; }
+    body.stk-print #stickerarea .stkpage:last-child { page-break-after: auto; break-after: auto; }
+    body.stk-print #stickerarea .stkcell { position: absolute; }
+  }
 </style>
 </head>
 <body>
@@ -277,6 +391,7 @@
   <div class="in">
     <button class="xls" id="btnXls" type="button">⬇ استخراج Excel</button>
     <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
+    <button class="stk" id="btnStk" type="button">🏷 استيكرات</button>
   </div>
   <div class="dockhint" id="dockHint">البيانات بتتحفظ على جهازك تلقائيًا</div>
 </div>
@@ -301,6 +416,48 @@
   </div>
 </div></div>
 <div id="printarea"></div>
+<div id="stickerarea"></div>
+
+<div id="stkov"><div class="sheet">
+  <h3>🏷 استيكرات <button class="x" id="stkClose" type="button">×</button></h3>
+  <div class="stk-lbl">مقاس الملصق</div>
+  <div class="stk-sizes" id="stkSizes">
+    <button type="button" data-w="50" data-h="30" class="on">50×30</button>
+    <button type="button" data-w="40" data-h="30">40×30</button>
+    <button type="button" data-w="60" data-h="40">60×40</button>
+    <button type="button" data-w="100" data-h="50">100×50</button>
+  </div>
+  <div class="stk-custom" id="stkCustom">
+    <span>المقاس:</span>
+    <input type="number" id="stkW" inputmode="decimal" step="1" min="20" max="200" value="50"><span>×</span><input type="number" id="stkH" inputmode="decimal" step="1" min="15" max="200" value="30"><span>مم</span>
+  </div>
+  <div class="stk-lbl">الخامات وعدد النسخ</div>
+  <div class="stk-selrow">
+    <button type="button" id="stkSelAll">تحديد الكل</button>
+    <button type="button" id="stkSelNone">إلغاء التحديد</button>
+    <span class="stk-selinfo" id="stkSelInfo"></span>
+  </div>
+  <div class="stk-copies-all">
+    <input type="number" id="stkCopiesAll" inputmode="numeric" step="1" min="1" max="99" value="1">
+    <button type="button" id="stkCopiesApply">طبّق عدد النسخ على المحدّد</button>
+  </div>
+  <div class="stk-cplist" id="stkCopList"></div>
+  <div class="stk-lbl">الطباعة</div>
+  <div class="stk-modes" id="stkModes">
+    <button type="button" data-m="label" class="on">ملصق لكل صفحة (طابعة استيكر) — مقاس الملصق بالظبط</button>
+    <button type="button" data-m="a4">ورقة A4 فيها كل الملصقات (للطباعة والقص)</button>
+  </div>
+  <label class="stk-chk"><input type="checkbox" id="stkDate"> إظهار التاريخ على الملصق</label>
+  <div class="stk-prev-h" id="stkPrevH">معاينة بالمقاس الحقيقي (تقريبي على الشاشة)</div>
+  <div class="stk-prev" id="stkPrev"></div>
+  <div class="stk-info" id="stkInfo"></div>
+  <div class="stk-btns">
+    <button type="button" id="stkPrint">🖨 طباعة</button>
+    <button type="button" id="stkPdf">⬇ تنزيل PDF</button>
+  </div>
+  <div id="stkDlBox"></div>
+  <div class="stk-hint">الملصقات أبيض وأسود بحدود سودا، ومن غير هوامش. في الطابعة اختار مقاس الورق اللي في الإعدادات فوق (زي 50×30 مم) ومقياس 100% مش "ملء الصفحة". لو الطابعة بتطبع من تطبيقها، نزّل الـ PDF وافتحه جوه التطبيق.</div>
+</div></div>
 
 <script id="materials-data" type="application/json">[{"c": "102147", "n": "Anti-oxidant B.H.T"}, {"c": "166915", "n": "AF1001"}, {"c": "166917", "n": "AF1002"}, {"c": "166918", "n": "AF1003"}, {"c": "166920", "n": "AF1004"}, {"c": "166921", "n": "AF1005"}, {"c": "166922", "n": "AF1006"}, {"c": "166923", "n": "S1007"}, {"c": "166924", "n": "AF1008"}, {"c": "166925", "n": "AF1009"}, {"c": "166926", "n": "AF1010"}, {"c": "166927", "n": "AF1011"}, {"c": "166928", "n": "AF1012"}, {"c": "166929", "n": "AF1013"}, {"c": "166930", "n": "AF1014"}, {"c": "166931", "n": "AF1015"}, {"c": "166932", "n": "AF1016"}, {"c": "166933", "n": "AF1017"}, {"c": "166934", "n": "VF1018"}, {"c": "166935", "n": "S1019"}, {"c": "166936", "n": "AF1020"}, {"c": "166937", "n": "AF1021"}, {"c": "166938", "n": "AF1022"}, {"c": "166939", "n": "S1023"}, {"c": "166941", "n": "S1025"}, {"c": "166942", "n": "S1026"}, {"c": "166943", "n": "AF1027"}, {"c": "166944", "n": "S1028"}, {"c": "166945", "n": "AF1029"}, {"c": "166946", "n": "AF1030"}, {"c": "166947", "n": "AF1031"}, {"c": "166949", "n": "AF1033"}, {"c": "166950", "n": "AF1034"}, {"c": "166951", "n": "AF1035"}, {"c": "166952", "n": "AF1036"}, {"c": "166953", "n": "AF1037"}, {"c": "166954", "n": "AF1038"}, {"c": "166955", "n": "AF1039"}, {"c": "166956", "n": "AF1040"}, {"c": "166958", "n": "AF1042"}, {"c": "166968", "n": "AF1046"}, {"c": "166969", "n": "S1024"}, {"c": "166970", "n": "AF1050"}, {"c": "166971", "n": "S1032"}, {"c": "166972", "n": "S1041"}, {"c": "166973", "n": "AF1045"}, {"c": "166974", "n": "AF1049"}, {"c": "166975", "n": "AF1047"}, {"c": "166976", "n": "AF1051"}, {"c": "166977", "n": "AF1044"}, {"c": "166979", "n": "AF1048"}, {"c": "166993", "n": "AF1043"}, {"c": "167064", "n": "AF1052"}, {"c": "167065", "n": "AF1053"}, {"c": "167070", "n": "AF1058"}, {"c": "167074", "n": "AF1062"}, {"c": "167077", "n": "AF1065"}, {"c": "167080", "n": "AF1068"}, {"c": "167083", "n": "AF1071"}, {"c": "167634", "n": "AF1077"}, {"c": "167635", "n": "AF1078"}, {"c": "167636", "n": "AF1079"}, {"c": "167637", "n": "AF1080"}, {"c": "167638", "n": "AF1081"}, {"c": "167642", "n": "AF1085"}, {"c": "167657", "n": "AF1097"}, {"c": "167980", "n": "S1099"}, {"c": "167981", "n": "AF1100"}, {"c": "168097", "n": "AFW231"}, {"c": "168101", "n": "AFW202"}, {"c": "168103", "n": "SW203"}, {"c": "168105", "n": "AFW204"}, {"c": "168106", "n": "AFW205"}, {"c": "168109", "n": "AFW206"}, {"c": "168113", "n": "AFW208"}, {"c": "168114", "n": "AFW209"}, {"c": "168115", "n": "AFW210"}, {"c": "168116", "n": "AFW211"}, {"c": "168121", "n": "AFW214"}, {"c": "168122", "n": "AFW215"}, {"c": "167313", "n": "برميل بلاستيك 200 لتر 2 طبه ص داخلي أبيض"}]</script>
 <script>/* Minimal XLSX writer: stored (uncompressed) zip + inline strings. No dependencies. */
@@ -1499,8 +1656,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if (!s.entries) s.entries = {};
       if (!s.custom) s.custom = [];
       if (!s.deleted) s.deleted = {};
+      if (!s.copies) s.copies = {};
       return s;
-    } catch (e) { return { entries: {}, custom: [], deleted: {} }; }
+    } catch (e) { return { entries: {}, custom: [], deleted: {}, copies: {} }; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
@@ -1599,6 +1757,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
+    document.getElementById('btnStk').disabled = entered.length === 0;
     var dn = deletedList().length;
     document.getElementById('delFoot').innerHTML = dn ? '<button type="button" id="showDel">🗑 المحذوفات (' + dn + ') / استرجاع</button>' : '';
 
@@ -1629,6 +1788,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
             '<button type="button" class="ubtn' + (unit === 'كجم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="كجم">كجم</button>' +
             '<button type="button" class="clearbtn" data-k="' + escH(m.key) + '">مسح البيانات</button>' +
           '</div>' +
+          '<div class="stkrow"><button type="button" class="stkbtn" data-k="' + escH(m.key) + '">🏷 طباعة استيكر للخامة دي</button></div>' +
           (delKey === m.key
             ? '<div class="delconf"><span>تمسح "' + escH(m.n) + '"؟' + (e ? ' (والأرقام المسجلة عليها)' : '') + '</span><button type="button" class="yes" data-k="' + escH(m.key) + '">امسح</button><button type="button" class="no">إلغاء</button></div>'
             : '<div class="delrow"><button type="button" class="delbtn" data-k="' + escH(m.key) + '">🗑 حذف الخامة</button></div>') +
@@ -1662,6 +1822,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       state.entries[k2] = e; save(); render();
       return;
     }
+    var sb = ev.target.closest('.stkbtn');
+    if (sb) { stkOpen(sb.getAttribute('data-k')); return; }
     var db = ev.target.closest('.delbtn');
     if (db) { delKey = db.getAttribute('data-k'); render(); return; }
     if (ev.target.closest('.delconf .no')) { delKey = null; render(); return; }
@@ -1704,6 +1866,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     document.getElementById('stTotal').textContent = has ? fmt(totG) + ' جم' : '0';
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
+    document.getElementById('btnStk').disabled = entered.length === 0;
   }
 
   document.getElementById('search').addEventListener('input', function (ev) {
@@ -2065,6 +2228,430 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       } else fallback();
     }
   });
+
+
+  /* ===== stickers ===== */
+  var stk = { w: 50, h: 30, mode: 'label', date: false, scope: null, sel: null };
+  var STK_FONT = '"Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif';
+
+  function stkScopeList() {
+    var list = enteredList();
+    if (stk.scope) list = list.filter(function (m) { return m.key === stk.scope; });
+    return list;
+  }
+  function stkPicked() {
+    return stkScopeList().filter(function (m) { return !stk.sel || stk.sel[m.key] !== false; });
+  }
+  function stkData(m) {
+    var e = entryOf(m.key), unit = (e && e.unit) || m.u || 'جم';
+    var g = e ? parseFloat(e.gross) : NaN, t = e ? parseFloat(e.tare) : NaN;
+    return { n: m.n, c: m.c || '', g: isNaN(g) ? null : g, t: isNaN(t) ? null : t, net: e ? netOf(e) : null, u: unit };
+  }
+  function stkNum(v) {
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    var r = Math.round(v * 1000) / 1000, s = String(r), neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+  function stkToday() {
+    var d = new Date();
+    function two(x) { return (x < 10 ? '0' : '') + x; }
+    return two(d.getDate()) + '/' + two(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function stkNameFs(d, H) { return String(d.n).length > 22 ? H * 0.155 : H * 0.20; }
+  // One layout used by both the print/preview DOM and the PDF canvas, so they can't drift apart.
+  function stkLayout(d, W, H, realLines) {
+    var pad = Math.max(1.3, Math.min(W, H) * 0.07);
+    var nFs = stkNameFs(d, H), lh = nFs * 1.06;
+    var lines = realLines;
+    if (!lines) {
+      var per = Math.max(4, Math.floor((W - pad * 2) / (nFs * 0.52)));
+      lines = Math.min(2, Math.max(1, Math.ceil(String(d.n).length / per)));
+    }
+    var rowsTop = pad + lines * lh + Math.min(1.9, H * 0.065);
+    var rowsBot = H - pad - (stk.date ? H * 0.115 : 0);
+    var rh = Math.max(1, (rowsBot - rowsTop) / 3);
+    var valFs = Math.min(H * 0.16, rh * 0.80);
+    var keyFs = Math.min(H * 0.105, valFs * 0.74);
+    return { pad: pad, nFs: nFs, lh: lh, lines: lines, rowsTop: rowsTop, rowsBot: rowsBot, rh: rh,
+             valFs: valFs, netFs: valFs * 1.14, keyFs: keyFs, dateFs: keyFs * 0.9 };
+  }
+
+  function stkItemHTML(d, W, H) {
+    var L = stkLayout(d, W, H);
+    var html = '<div class="stk" style="width:' + W + 'mm;height:' + H + 'mm;padding:' + L.pad.toFixed(2) + 'mm">' +
+      '<div class="stk-name" dir="auto" style="font-size:' + L.nFs.toFixed(2) + 'mm;line-height:' + (L.lh / L.nFs).toFixed(3) + '">' + escH(d.n) + '</div>' +
+      '<div class="stk-g">';
+    [['قائم', d.g, 0], ['فارغ', d.t, 0], ['صافي', d.net, 1]].forEach(function (r) {
+      html += '<div class="stk-r' + (r[2] ? ' net' : '') + '" style="height:' + L.rh.toFixed(2) + 'mm">' +
+        '<span class="k" style="font-size:' + L.keyFs.toFixed(2) + 'mm">' + r[0] + '</span>' +
+        '<span class="v" style="font-size:' + (r[2] ? L.netFs : L.valFs).toFixed(2) + 'mm">' + stkNum(r[1]) +
+        '<i style="font-size:' + (L.keyFs * 0.95).toFixed(2) + 'mm">' + escH(d.u) + '</i></span></div>';
+    });
+    html += '</div>';
+    if (stk.date) html += '<div class="stk-d" style="font-size:' + L.dateFs.toFixed(2) + 'mm">' + stkToday() + '</div>';
+    return html + '</div>';
+  }
+
+  function stkCopies(key) {
+    var n = parseInt(state.copies[key], 10);
+    if (isNaN(n) || n < 1) n = 1;
+    return Math.min(99, n);
+  }
+  function stkExpanded() {
+    var out = [];
+    stkPicked().forEach(function (m) {
+      var d = stkData(m), n = stkCopies(m.key);
+      for (var i = 0; i < n; i++) out.push(d);
+    });
+    return out;
+  }
+  function stkPages() {
+    var list = stkExpanded();
+    if (!list.length) return [];
+    var W = stk.w, H = stk.h, pages = [], i = 0;
+    if (stk.mode !== 'a4') {
+      list.forEach(function (d) { pages.push({ w: W, h: H, items: [{ d: d, x: 0, y: 0, w: W, h: H }] }); });
+      return pages;
+    }
+    var PW = 210, PH = 297, M = 8, G = 3;
+    var cols = Math.max(1, Math.floor((PW - 2 * M + G) / (W + G)));
+    var rowsN = Math.max(1, Math.floor((PH - 2 * M + G) / (H + G)));
+    while (i < list.length) {
+      var items = [];
+      for (var r = 0; r < rowsN && i < list.length; r++) {
+        for (var c = 0; c < cols && i < list.length; c++) {
+          items.push({ d: list[i++], x: PW - M - (c + 1) * W - c * G, y: M + r * (H + G), w: W, h: H });
+        }
+      }
+      pages.push({ w: PW, h: PH, items: items });
+    }
+    return pages;
+  }
+
+  function stkBuildArea() {
+    var pages = stkPages(), html = '';
+    pages.forEach(function (pg) {
+      html += '<div class="stkpage" style="width:' + pg.w + 'mm;height:' + pg.h + 'mm">';
+      pg.items.forEach(function (it) {
+        html += '<div class="stkcell" style="left:' + it.x.toFixed(2) + 'mm;top:' + it.y.toFixed(2) + 'mm;width:' + it.w + 'mm;height:' + it.h + 'mm">' +
+          stkItemHTML(it.d, it.w, it.h) + '</div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('stickerarea').innerHTML = html;
+    return pages;
+  }
+
+  function stkPreview() {
+    var list = stkScopeList();
+    var prev = document.getElementById('stkPrev'), info = document.getElementById('stkInfo');
+    document.getElementById('stkDlBox').innerHTML = '';
+    if (!list.length) {
+      prev.innerHTML = '<div class="stk-empty">مفيش خامات مسجّلة بأرقام. سجّل القائم والفارغ الأول وبعدين اطبع الاستيكرات.</div>';
+      info.textContent = '';
+      return;
+    }
+    prev.innerHTML = stkPicked().slice(0, 3).map(function (m) {
+      return '<div class="stk-hold">' + stkItemHTML(stkData(m), stk.w, stk.h) + '</div>';
+    }).join('');
+    if (!stkPicked().length) {
+      prev.innerHTML = '<div class="stk-empty">اختار خامة واحدة على الأقل من القائمة تحت.</div>';
+      info.textContent = '';
+      return;
+    }
+    var pages = stkPages(), copies = stkExpanded().length, picked = stkPicked().length;
+    var txt = copies + ' استيكر' + (copies !== picked ? ' (' + picked + ' خامة)' : '');
+    var dim = '\u2066' + stk.w + '×' + stk.h + ' مم\u2069';
+    if (stk.mode === 'a4') txt += ' — ' + pages[0].items.length + ' في الورقة، ' + pages.length + ' ورقة A4 (' + dim + ')';
+    else txt += ' — صفحة لكل استيكر ' + dim;
+    info.textContent = txt;
+  }
+
+  function stkSync(keepInputs) {
+    document.querySelectorAll('#stkSizes button').forEach(function (b) {
+      b.classList.toggle('on', +b.getAttribute('data-w') === stk.w && +b.getAttribute('data-h') === stk.h);
+    });
+    document.querySelectorAll('#stkModes button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === stk.mode); });
+    document.getElementById('stkCustom').style.display = 'flex';
+    if (!keepInputs) {
+      document.getElementById('stkW').value = stk.w;
+      document.getElementById('stkH').value = stk.h;
+    }
+  }
+
+  function stkAllField() {
+    var list = stkPicked(), vals = list.map(function (m) { return stkCopies(m.key); });
+    var same = vals.length > 0 && vals.every(function (v) { return v === vals[0]; });
+    var all = document.getElementById('stkCopiesAll');
+    all.value = same ? vals[0] : '';
+    all.placeholder = same ? '' : 'مختلف';
+  }
+  function stkSelInfo() {
+    var list = stkScopeList(), n = stkPicked().length;
+    document.getElementById('stkSelInfo').textContent = n === list.length ? (list.length + ' خامة (الكل)' ) : (n + ' من ' + list.length);
+  }
+  function stkCopiesList() {
+    var box = document.getElementById('stkCopList'), list = stkScopeList();
+    if (!list.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    box.innerHTML = list.map(function (m) {
+      var on = !stk.sel || stk.sel[m.key] !== false;
+      return '<div class="stk-cp' + (on ? '' : ' off') + '" data-k="' + escH(m.key) + '">' +
+        '<input type="checkbox" data-sel="' + escH(m.key) + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="nm">' + escH(m.n) + '</span>' +
+        (m.c ? '<span class="cd">' + escH(m.c) + '</span>' : '') +
+        '<input type="number" inputmode="numeric" min="1" max="99" step="1" data-k="' + escH(m.key) + '" value="' + stkCopies(m.key) + '"></div>';
+    }).join('');
+    stkAllField(); stkSelInfo();
+  }
+  document.getElementById('stkCopList').addEventListener('change', function (ev) {
+    var cb = ev.target.closest('input[data-sel]'); if (!cb) return;
+    var k = cb.getAttribute('data-sel');
+    if (!stk.sel) stk.sel = {};
+    if (cb.checked) delete stk.sel[k]; else stk.sel[k] = false;
+    var row = cb.closest('.stk-cp');
+    if (row) row.classList.toggle('off', !cb.checked);
+    stkAllField(); stkSelInfo(); stkPreview();
+  });
+  document.getElementById('stkSelAll').addEventListener('click', function () {
+    stk.sel = null; stkCopiesList(); stkPreview();
+  });
+  document.getElementById('stkSelNone').addEventListener('click', function () {
+    stk.sel = {};
+    stkScopeList().forEach(function (m) { stk.sel[m.key] = false; });
+    stkCopiesList(); stkPreview();
+  });
+  document.getElementById('stkCopList').addEventListener('input', function (ev) {
+    var inp = ev.target.closest('input[data-k]'); if (!inp) return;
+    var k = inp.getAttribute('data-k'), v = parseInt(inp.value, 10);
+    if (isNaN(v) || v < 1) delete state.copies[k];
+    else state.copies[k] = Math.min(99, v);
+    save(); stkAllField(); stkPreview();
+  });
+  document.getElementById('stkCopiesApply').addEventListener('click', function () {
+    var v = parseInt(document.getElementById('stkCopiesAll').value, 10);
+    if (isNaN(v) || v < 1) { toast('اكتب عدد النسخ'); return; }
+    v = Math.min(99, v);
+    stkPicked().forEach(function (m) { state.copies[m.key] = v; });
+    save(); stkCopiesList(); stkPreview();
+    toast('عدد النسخ: ' + v + ' للمحدّد', 1800);
+  });
+
+  function stkOpen(key) {
+    if (key && !entryOf(key)) { toast('سجّل القائم والفارغ الأول عشان يطلع استيكر', 2600); return; }
+    stk.scope = key || null; stk.sel = null;
+    document.getElementById('stkov').style.display = 'flex';
+    stkSync(); stkCopiesList(); stkPreview();
+  }
+  function stkClose() { document.getElementById('stkov').style.display = 'none'; }
+
+  document.getElementById('btnStk').addEventListener('click', function () { stkOpen(null); });
+  document.getElementById('stkClose').addEventListener('click', stkClose);
+  document.getElementById('stkov').addEventListener('click', function (ev) { if (ev.target.id === 'stkov') stkClose(); });
+  document.getElementById('stkSizes').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    stk.w = +b.getAttribute('data-w'); stk.h = +b.getAttribute('data-h');
+    stkSync(); stkCopiesList(); stkPreview();
+  });
+  document.getElementById('stkModes').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    stk.mode = b.getAttribute('data-m'); stkSync(); stkPreview();
+  });
+  document.getElementById('stkDate').addEventListener('change', function (ev) {
+    stk.date = ev.target.checked; stkPreview();
+  });
+  function stkCustomChanged() {
+    var cw = parseFloat(document.getElementById('stkW').value), ch = parseFloat(document.getElementById('stkH').value);
+    if (!isNaN(cw) && !isNaN(ch) && cw >= 20 && ch >= 15) {
+      stk.w = Math.min(200, Math.round(cw)); stk.h = Math.min(200, Math.round(ch));
+      stkSync(true); stkPreview();
+    }
+  }
+  document.getElementById('stkW').addEventListener('input', stkCustomChanged);
+  document.getElementById('stkH').addEventListener('input', stkCustomChanged);
+
+  function stkPrepPrint() {
+    var pages = stkBuildArea();
+    if (!pages.length) return null;
+    var ps = pages[0];
+    var st = document.getElementById('stkPageStyle');
+    if (!st) { st = document.createElement('style'); st.id = 'stkPageStyle'; document.head.appendChild(st); }
+    st.textContent = '@page{size:' + ps.w + 'mm ' + ps.h + 'mm;margin:0}';
+    document.body.classList.add('stk-print');
+    return pages;
+  }
+  document.getElementById('stkPrint').addEventListener('click', function () {
+    if (!stkPrepPrint()) { toast('مفيش خامات مسجلة'); return; }
+    setTimeout(function () { window.print(); }, 150);
+  });
+  window.addEventListener('afterprint', function () { document.body.classList.remove('stk-print'); });
+
+  /* --- canvas renderer, used for the PDF --- */
+  function stkWrap(c, text, maxW, maxLines) {
+    var words = String(text).split(/\s+/).filter(function (w) { return w; }), lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = cur ? cur + ' ' + words[i] : words[i];
+      if (!cur || c.measureText(t).width <= maxW) cur = t;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1] + '…';
+    }
+    return lines;
+  }
+  function stkDraw(c, d, W, H, S) {
+    var M = stkLayout(d, W, H), pad = M.pad * S, w = W * S, h = H * S;
+    var lw = Math.max(1, 0.3 * S);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#000'; c.lineWidth = lw;
+    c.strokeRect(lw / 2, lw / 2, w - lw, h - lw);
+    c.fillStyle = '#000'; c.textBaseline = 'alphabetic';
+
+    var isAr = /[\u0600-\u06FF]/.test(d.n);
+    var nFs = M.nFs * S, maxNameW = w - pad * 2;
+    c.font = '800 ' + nFs.toFixed(1) + 'px ' + STK_FONT;
+    var longest = 0;
+    String(d.n).split(/\s+/).forEach(function (wd) { var m = c.measureText(wd).width; if (m > longest) longest = m; });
+    if (longest > maxNameW) {
+      nFs = nFs * maxNameW / longest * 0.97;
+      c.font = '800 ' + nFs.toFixed(1) + 'px ' + STK_FONT;
+    }
+    var lines = stkWrap(c, d.n, maxNameW, 2);
+    var L = stkLayout(d, W, H, lines.length);
+    var lh = nFs * (L.lh / L.nFs);
+    c.textAlign = 'center'; c.direction = isAr ? 'rtl' : 'ltr';
+    var ny = pad + nFs * 0.9;
+    lines.forEach(function (ln, i) { c.fillText(ln, w / 2, ny + i * lh); });
+
+    var rowsTop = pad + lines.length * lh + Math.min(1.9, H * 0.065) * S;
+    var rowsBot = h - pad - (stk.date ? H * 0.115 * S : 0);
+    c.beginPath(); c.moveTo(pad, rowsTop - 0.5 * S); c.lineTo(w - pad, rowsTop - 0.5 * S);
+    c.lineWidth = Math.max(1, 0.25 * S); c.stroke();
+
+    var keyFs = L.keyFs * S, rh = (rowsBot - rowsTop) / 3;
+    c.direction = 'rtl';
+    [['قائم', d.g, 0], ['فارغ', d.t, 0], ['صافي', d.net, 1]].forEach(function (r, i) {
+      var vFs = (r[2] ? L.netFs : L.valFs) * S;
+      var base = rowsTop + rh * i + rh * 0.5 + vFs * 0.34;
+      c.font = '700 ' + keyFs.toFixed(1) + 'px ' + STK_FONT;
+      c.textAlign = 'right';
+      c.fillText(r[0], w - pad, base);
+      c.font = '700 ' + (keyFs * 0.95).toFixed(1) + 'px ' + STK_FONT;
+      c.textAlign = 'left';
+      var unitW = c.measureText(d.u).width;
+      c.fillText(d.u, pad, base);
+      c.font = '800 ' + vFs.toFixed(1) + 'px ' + STK_FONT;
+      c.direction = 'ltr';
+      c.fillText(stkNum(r[1]), pad + unitW + 0.6 * S, base);
+      c.direction = 'rtl';
+    });
+    if (stk.date) {
+      c.font = '700 ' + (L.dateFs * S).toFixed(1) + 'px ' + STK_FONT;
+      c.direction = 'ltr'; c.textAlign = 'left';
+      c.fillText(stkToday(), pad, h - pad - 0.4 * S);
+    }
+  }
+
+  function stkEnc(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xff; return a; }
+  function stkBytesFromB64(b64) {
+    var bin = atob(b64), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
+  function stkPdf(imgs) {
+    var parts = [], pos = 0;
+    function put(x) { var b = (typeof x === 'string') ? stkEnc(x) : x; parts.push(b); pos += b.length; }
+    var n = imgs.length, offs = [];
+    function start(num) { offs[num] = pos; put(num + ' 0 obj\n'); }
+    put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    start(1); put('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    var kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    start(2); put('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    for (var k = 0; k < n; k++) {
+      var im = imgs[k], pn = 3 + k * 3, cn = pn + 1, xn = pn + 2;
+      var wPt = im.wmm * 72 / 25.4, hPt = im.hmm * 72 / 25.4;
+      start(pn);
+      put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + wPt.toFixed(3) + ' ' + hPt.toFixed(3) +
+        '] /Resources << /XObject << /Im0 ' + xn + ' 0 R >> >> /Contents ' + cn + ' 0 R >>\nendobj\n');
+      var cs = 'q\n' + wPt.toFixed(3) + ' 0 0 ' + hPt.toFixed(3) + ' 0 0 cm\n/Im0 Do\nQ\n';
+      start(cn);
+      put('<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream\nendobj\n');
+      start(xn);
+      put('<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+      put(im.bytes); put('\nendstream\nendobj\n');
+    }
+    var xref = pos, maxN = 2 + n * 3;
+    put('xref\n0 ' + (maxN + 1) + '\n0000000000 65535 f \n');
+    for (var j = 1; j <= maxN; j++) put(('0000000000' + offs[j]).slice(-10) + ' 00000 n \n');
+    put('trailer\n<< /Size ' + (maxN + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  function stkMakePdf(dpi) {
+    var pages = stkPages();
+    if (!pages.length) return Promise.resolve(null);
+    var S = (dpi || 400) / 25.4, imgs = [], done = 0;
+    return new Promise(function (resolve) {
+      pages.forEach(function (pg, idx) {
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(pg.w * S); cv.height = Math.round(pg.h * S);
+        var c = cv.getContext('2d');
+        c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+        pg.items.forEach(function (it) {
+          c.save(); c.translate(Math.round(it.x * S), Math.round(it.y * S));
+          stkDraw(c, it.d, it.w, it.h, S);
+          c.restore();
+        });
+        cv.toBlob(function (b) {
+          var fr = new FileReader();
+          fr.onload = function () {
+            imgs[idx] = { bytes: stkBytesFromB64(String(fr.result).split(',')[1]), w: cv.width, h: cv.height, wmm: pg.w, hmm: pg.h };
+            if (++done === pages.length) resolve(stkPdf(imgs));
+          };
+          fr.readAsDataURL(b);
+        }, 'image/jpeg', 0.95);
+      });
+    });
+  }
+
+  function stkFileName(ext) {
+    return 'استيكرات ' + stk.w + 'x' + stk.h + 'مم ' + new Date().toISOString().slice(0, 10) + '.' + ext;
+  }
+  document.getElementById('stkPdf').addEventListener('click', function () {
+    if (!stkPicked().length) { toast('اختار خامة واحدة على الأقل'); return; }
+    var btn = this; btn.disabled = true; btn.textContent = '… بنجهّز';
+    stkMakePdf(400).then(function (blob) {
+      btn.disabled = false; btn.textContent = '⬇ تنزيل PDF';
+      if (!blob) return;
+      window.__stkLastPdf = blob; // test hook
+      var name = stkFileName('pdf'), url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); }, 4000);
+      var box = document.getElementById('stkDlBox');
+      box.innerHTML = '';
+      var link = document.createElement('a');
+      link.className = 'stkdl'; link.href = url; link.download = name; link.target = '_blank';
+      link.textContent = 'لو التحميل ما اشتغلش: دوس هنا (' + name + ')';
+      box.appendChild(link);
+      toast('الـ PDF جاهز ✓', 2500);
+    }, function () {
+      btn.disabled = false; btn.textContent = '⬇ تنزيل PDF';
+      toast('حصلت مشكلة، جرّب تاني', 2500);
+    });
+  });
+
+  window.__stkMakePdf = stkMakePdf; // test hook
+  window.__stkPrepPrint = stkPrepPrint; // test hook
+  // Test hook: ?stk=1 opens the sticker sheet (used for visual verification only)
+  if (/[?&]stk=1/.test(location.search)) { setTimeout(function () { stkOpen(null); }, 80); }
 
   // Test hook: ?print=1 renders the report view directly (for A4 verification)
   if (/[?&]print=1/.test(location.search)) {
