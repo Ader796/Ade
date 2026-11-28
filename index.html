@@ -25,7 +25,7 @@
     background: radial-gradient(1200px 600px at 80% -10%, #1d2a4d 0%, var(--bg) 55%) fixed, var(--bg);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 120px;
+    padding-bottom: 158px;
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
 
@@ -185,7 +185,31 @@
     #printarea thead { display: table-header-group; }
     #printarea .ptotal { margin-top: 10px; font-size: 13px; font-weight: 700; text-align: left; }
   }
-#ov{position:fixed;inset:0;background:rgba(5,8,18,.96);z-index:99;overflow:auto;padding:16px;display:none;color:#fff;direction:rtl;font-family:inherit}
+
+  /* ===== Excel import / actual update ===== */
+  .dock .bk { display: flex; gap: 8px; }
+  .dock .bk button { width: auto; flex: 1; }
+  .dock .bk button.imp {
+    padding: 10px 8px; font-size: .78rem; font-weight: 800;
+    background: linear-gradient(160deg, #2a3a63, #1b2540); color: var(--gold2);
+    border: 1px solid var(--gold); border-radius: 10px;
+  }
+  #ov .u { display: flex; gap: 8px; align-items: center; margin: 10px 0 12px; font-size: 14px; }
+  #ov .u span { color: #cbd5ea; }
+  #ov .u button {
+    padding: 7px 18px; border-radius: 999px; border: 1px solid #e8b84a; background: #1a2036;
+    color: #fff; font-family: inherit; font-size: 14px;
+  }
+  #ov .u button.on { background: #e8b84a; color: #20160a; font-weight: 800; }
+  #ov .small { font-size: 12.5px; color: #a9b8d8; line-height: 1.9; margin-bottom: 8px; }
+  #ov .small b { color: #f5cd7a; }
+  #ov .scroll { max-height: 46vh; overflow: auto; border: 1px solid #2c3a61; border-radius: 10px; margin: 8px 0 12px; }
+  #ov table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #ov th, #ov td { border-bottom: 1px solid #24304d; padding: 8px 8px; text-align: center; white-space: nowrap; }
+  #ov th { background: #202b49; font-weight: 700; font-size: 12.5px; position: sticky; top: 0; }
+  #ov td.nm { text-align: right; white-space: normal; }
+  #ov td b { color: #f5cd7a; }
+#ov{position:fixed;inset:0;background:#080d1a;z-index:99;overflow:auto;padding:16px;display:none;color:#fff;direction:rtl;font-family:inherit}
 #ov .hint{background:#2a2410;border:1px solid #e8b84a;border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.7;font-size:14px}
 #ov a.dl,#ov button.dl,#ov button.cp,#ov button.cl{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #e8b84a;background:#1a2036;color:#fff;font-size:15px;text-align:center;text-decoration:none;font-family:inherit}
 #ov img{width:100%;background:#fff;margin:8px 0;border-radius:6px}
@@ -225,7 +249,7 @@
 </div>
 
 <div class="dock">
-  <div class="bk"><button id="btnBk" type="button">↕ نسخ احتياطي / استعادة البيانات</button></div>
+  <div class="bk"><button id="btnImp" class="imp" type="button">↻ تحديث ملف الإكسل (Actual)</button><button id="btnBk" type="button">↕ نسخة احتياطية</button></div>
   <div class="in">
     <button class="xls" id="btnXls" type="button">⬇ استخراج Excel</button>
     <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
@@ -395,6 +419,712 @@ var XLSXWriter = (function () {
   return { build: build };
 })();
 if (typeof module !== 'undefined') module.exports = XLSXWriter;
+</script>
+<script>
+var XLUpd = (function () {
+'use strict';
+/* --- tiny-inflate (MIT, Devon Govett): raw DEFLATE decompressor --- */
+var TINF_OK = 0;
+var TINF_DATA_ERROR = -3;
+
+function Tree() {
+  this.table = new Uint16Array(16);   /* table of code length counts */
+  this.trans = new Uint16Array(288);  /* code -> symbol translation table */
+}
+
+function Data(source, dest) {
+  this.source = source;
+  this.sourceIndex = 0;
+  this.tag = 0;
+  this.bitcount = 0;
+  
+  this.dest = dest;
+  this.destLen = 0;
+  
+  this.ltree = new Tree();  /* dynamic length/symbol tree */
+  this.dtree = new Tree();  /* dynamic distance tree */
+}
+
+/* --------------------------------------------------- *
+ * -- uninitialized global data (static structures) -- *
+ * --------------------------------------------------- */
+
+var sltree = new Tree();
+var sdtree = new Tree();
+
+/* extra bits and base tables for length codes */
+var length_bits = new Uint8Array(30);
+var length_base = new Uint16Array(30);
+
+/* extra bits and base tables for distance codes */
+var dist_bits = new Uint8Array(30);
+var dist_base = new Uint16Array(30);
+
+/* special ordering of code length codes */
+var clcidx = new Uint8Array([
+  16, 17, 18, 0, 8, 7, 9, 6,
+  10, 5, 11, 4, 12, 3, 13, 2,
+  14, 1, 15
+]);
+
+/* used by tinf_decode_trees, avoids allocations every call */
+var code_tree = new Tree();
+var lengths = new Uint8Array(288 + 32);
+
+/* ----------------------- *
+ * -- utility functions -- *
+ * ----------------------- */
+
+/* build extra bits and base tables */
+function tinf_build_bits_base(bits, base, delta, first) {
+  var i, sum;
+
+  /* build bits table */
+  for (i = 0; i < delta; ++i) bits[i] = 0;
+  for (i = 0; i < 30 - delta; ++i) bits[i + delta] = i / delta | 0;
+
+  /* build base table */
+  for (sum = first, i = 0; i < 30; ++i) {
+    base[i] = sum;
+    sum += 1 << bits[i];
+  }
+}
+
+/* build the fixed huffman trees */
+function tinf_build_fixed_trees(lt, dt) {
+  var i;
+
+  /* build fixed length tree */
+  for (i = 0; i < 7; ++i) lt.table[i] = 0;
+
+  lt.table[7] = 24;
+  lt.table[8] = 152;
+  lt.table[9] = 112;
+
+  for (i = 0; i < 24; ++i) lt.trans[i] = 256 + i;
+  for (i = 0; i < 144; ++i) lt.trans[24 + i] = i;
+  for (i = 0; i < 8; ++i) lt.trans[24 + 144 + i] = 280 + i;
+  for (i = 0; i < 112; ++i) lt.trans[24 + 144 + 8 + i] = 144 + i;
+
+  /* build fixed distance tree */
+  for (i = 0; i < 5; ++i) dt.table[i] = 0;
+
+  dt.table[5] = 32;
+
+  for (i = 0; i < 32; ++i) dt.trans[i] = i;
+}
+
+/* given an array of code lengths, build a tree */
+var offs = new Uint16Array(16);
+
+function tinf_build_tree(t, lengths, off, num) {
+  var i, sum;
+
+  /* clear code length count table */
+  for (i = 0; i < 16; ++i) t.table[i] = 0;
+
+  /* scan symbol lengths, and sum code length counts */
+  for (i = 0; i < num; ++i) t.table[lengths[off + i]]++;
+
+  t.table[0] = 0;
+
+  /* compute offset table for distribution sort */
+  for (sum = 0, i = 0; i < 16; ++i) {
+    offs[i] = sum;
+    sum += t.table[i];
+  }
+
+  /* create code->symbol translation table (symbols sorted by code) */
+  for (i = 0; i < num; ++i) {
+    if (lengths[off + i]) t.trans[offs[lengths[off + i]]++] = i;
+  }
+}
+
+/* ---------------------- *
+ * -- decode functions -- *
+ * ---------------------- */
+
+/* get one bit from source stream */
+function tinf_getbit(d) {
+  /* check if tag is empty */
+  if (!d.bitcount--) {
+    /* load next tag */
+    d.tag = d.source[d.sourceIndex++];
+    d.bitcount = 7;
+  }
+
+  /* shift bit out of tag */
+  var bit = d.tag & 1;
+  d.tag >>>= 1;
+
+  return bit;
+}
+
+/* read a num bit value from a stream and add base */
+function tinf_read_bits(d, num, base) {
+  if (!num)
+    return base;
+
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+
+  var val = d.tag & (0xffff >>> (16 - num));
+  d.tag >>>= num;
+  d.bitcount -= num;
+  return val + base;
+}
+
+/* given a data stream and a tree, decode a symbol */
+function tinf_decode_symbol(d, t) {
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+  
+  var sum = 0, cur = 0, len = 0;
+  var tag = d.tag;
+
+  /* get more bits while code value is above sum */
+  do {
+    cur = 2 * cur + (tag & 1);
+    tag >>>= 1;
+    ++len;
+
+    sum += t.table[len];
+    cur -= t.table[len];
+  } while (cur >= 0);
+  
+  d.tag = tag;
+  d.bitcount -= len;
+
+  return t.trans[sum + cur];
+}
+
+/* given a data stream, decode dynamic trees from it */
+function tinf_decode_trees(d, lt, dt) {
+  var hlit, hdist, hclen;
+  var i, num, length;
+
+  /* get 5 bits HLIT (257-286) */
+  hlit = tinf_read_bits(d, 5, 257);
+
+  /* get 5 bits HDIST (1-32) */
+  hdist = tinf_read_bits(d, 5, 1);
+
+  /* get 4 bits HCLEN (4-19) */
+  hclen = tinf_read_bits(d, 4, 4);
+
+  for (i = 0; i < 19; ++i) lengths[i] = 0;
+
+  /* read code lengths for code length alphabet */
+  for (i = 0; i < hclen; ++i) {
+    /* get 3 bits code length (0-7) */
+    var clen = tinf_read_bits(d, 3, 0);
+    lengths[clcidx[i]] = clen;
+  }
+
+  /* build code length tree */
+  tinf_build_tree(code_tree, lengths, 0, 19);
+
+  /* decode code lengths for the dynamic trees */
+  for (num = 0; num < hlit + hdist;) {
+    var sym = tinf_decode_symbol(d, code_tree);
+
+    switch (sym) {
+      case 16:
+        /* copy previous code length 3-6 times (read 2 bits) */
+        var prev = lengths[num - 1];
+        for (length = tinf_read_bits(d, 2, 3); length; --length) {
+          lengths[num++] = prev;
+        }
+        break;
+      case 17:
+        /* repeat code length 0 for 3-10 times (read 3 bits) */
+        for (length = tinf_read_bits(d, 3, 3); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      case 18:
+        /* repeat code length 0 for 11-138 times (read 7 bits) */
+        for (length = tinf_read_bits(d, 7, 11); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      default:
+        /* values 0-15 represent the actual code lengths */
+        lengths[num++] = sym;
+        break;
+    }
+  }
+
+  /* build dynamic trees */
+  tinf_build_tree(lt, lengths, 0, hlit);
+  tinf_build_tree(dt, lengths, hlit, hdist);
+}
+
+/* ----------------------------- *
+ * -- block inflate functions -- *
+ * ----------------------------- */
+
+/* given a stream and two trees, inflate a block of data */
+function tinf_inflate_block_data(d, lt, dt) {
+  while (1) {
+    var sym = tinf_decode_symbol(d, lt);
+
+    /* check for end of block */
+    if (sym === 256) {
+      return TINF_OK;
+    }
+
+    if (sym < 256) {
+      d.dest[d.destLen++] = sym;
+    } else {
+      var length, dist, offs;
+      var i;
+
+      sym -= 257;
+
+      /* possibly get more bits from length code */
+      length = tinf_read_bits(d, length_bits[sym], length_base[sym]);
+
+      dist = tinf_decode_symbol(d, dt);
+
+      /* possibly get more bits from distance code */
+      offs = d.destLen - tinf_read_bits(d, dist_bits[dist], dist_base[dist]);
+
+      /* copy match */
+      for (i = offs; i < offs + length; ++i) {
+        d.dest[d.destLen++] = d.dest[i];
+      }
+    }
+  }
+}
+
+/* inflate an uncompressed block of data */
+function tinf_inflate_uncompressed_block(d) {
+  var length, invlength;
+  var i;
+  
+  /* unread from bitbuffer */
+  while (d.bitcount > 8) {
+    d.sourceIndex--;
+    d.bitcount -= 8;
+  }
+
+  /* get length */
+  length = d.source[d.sourceIndex + 1];
+  length = 256 * length + d.source[d.sourceIndex];
+
+  /* get one's complement of length */
+  invlength = d.source[d.sourceIndex + 3];
+  invlength = 256 * invlength + d.source[d.sourceIndex + 2];
+
+  /* check length */
+  if (length !== (~invlength & 0x0000ffff))
+    return TINF_DATA_ERROR;
+
+  d.sourceIndex += 4;
+
+  /* copy block */
+  for (i = length; i; --i)
+    d.dest[d.destLen++] = d.source[d.sourceIndex++];
+
+  /* make sure we start next block on a byte boundary */
+  d.bitcount = 0;
+
+  return TINF_OK;
+}
+
+/* inflate stream from source to dest */
+function tinf_uncompress(source, dest) {
+  var d = new Data(source, dest);
+  var bfinal, btype, res;
+
+  do {
+    /* read final block flag */
+    bfinal = tinf_getbit(d);
+
+    /* read block type (2 bits) */
+    btype = tinf_read_bits(d, 2, 0);
+
+    /* decompress block */
+    switch (btype) {
+      case 0:
+        /* decompress uncompressed block */
+        res = tinf_inflate_uncompressed_block(d);
+        break;
+      case 1:
+        /* decompress block with fixed huffman trees */
+        res = tinf_inflate_block_data(d, sltree, sdtree);
+        break;
+      case 2:
+        /* decompress block with dynamic huffman trees */
+        tinf_decode_trees(d, d.ltree, d.dtree);
+        res = tinf_inflate_block_data(d, d.ltree, d.dtree);
+        break;
+      default:
+        res = TINF_DATA_ERROR;
+    }
+
+    if (res !== TINF_OK)
+      throw new Error('Data error');
+
+  } while (!bfinal);
+
+  if (d.destLen < d.dest.length) {
+    if (typeof d.dest.slice === 'function')
+      return d.dest.slice(0, d.destLen);
+    else
+      return d.dest.subarray(0, d.destLen);
+  }
+  
+  return d.dest;
+}
+
+/* -------------------- *
+ * -- initialization -- *
+ * -------------------- */
+
+/* build fixed huffman trees */
+tinf_build_fixed_trees(sltree, sdtree);
+
+/* build extra bits and base tables */
+tinf_build_bits_base(length_bits, length_base, 4, 3);
+tinf_build_bits_base(dist_bits, dist_base, 2, 1);
+
+/* fix a special case */
+length_bits[28] = 0;
+length_base[28] = 258;
+
+/* exports handled by wrapper */
+
+
+  function inflateRaw(src, outLen) {
+    if (!outLen) return new Uint8Array(0);
+    return tinf_uncompress(src, new Uint8Array(outLen));
+  }
+
+  var _td = new TextDecoder('utf-8');
+  var _te = new TextEncoder();
+  function dec(b) { return _td.decode(b); }
+  function enc(s) { return _te.encode(s); }
+  function r16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function r32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+  /* ---------- zip read ---------- */
+  function readZip(bytes) {
+    var eocd = -1, i;
+    for (i = bytes.length - 22; i >= 0 && i >= bytes.length - 66000; i--) {
+      if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('badzip');
+    var count = r16(bytes, eocd + 10), cd = r32(bytes, eocd + 16), p = cd, out = [];
+    for (var k = 0; k < count; k++) {
+      if (r32(bytes, p) !== 0x02014b50) throw new Error('badcd');
+      var method = r16(bytes, p + 10), csize = r32(bytes, p + 20), usize = r32(bytes, p + 24);
+      var nlen = r16(bytes, p + 28), elen = r16(bytes, p + 30), clen = r16(bytes, p + 32);
+      var lho = r32(bytes, p + 42);
+      var name = dec(bytes.subarray(p + 46, p + 46 + nlen));
+      var dstart = lho + 30 + r16(bytes, lho + 26) + r16(bytes, lho + 28);
+      var raw = bytes.subarray(dstart, dstart + csize), data;
+      if (!usize) data = new Uint8Array(0);
+      else if (method === 0) data = raw;
+      else if (method === 8) data = inflateRaw(raw, usize);
+      else throw new Error('zipmethod');
+      out.push({ name: name, data: data });
+      p += 46 + nlen + elen + clen;
+    }
+    return out;
+  }
+
+  /* ---------- zip write (stored) ---------- */
+  var CRCT = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+  function writeZip(entries) {
+    var locals = [], centrals = [], offset = 0;
+    entries.forEach(function (e) {
+      var nameB = enc(e.name), data = e.data, crc = crc32(data), n = data.length;
+      var lh = new Uint8Array(30 + nameB.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0x0021, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, n, true); dv.setUint32(22, n, true);
+      dv.setUint16(26, nameB.length, true); dv.setUint16(28, 0, true);
+      lh.set(nameB, 30);
+      locals.push(lh, data);
+      var ch = new Uint8Array(46 + nameB.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x0021, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, n, true); cv.setUint32(24, n, true);
+      cv.setUint16(28, nameB.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameB, 46);
+      centrals.push(ch);
+      offset += 30 + nameB.length + n;
+    });
+    var cdSize = 0;
+    centrals.forEach(function (c) { cdSize += c.length; });
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    var all = locals.concat(centrals, [eocd]), total = 0;
+    all.forEach(function (b) { total += b.length; });
+    var out = new Uint8Array(total), pos = 0;
+    all.forEach(function (b) { out.set(b, pos); pos += b.length; });
+    return out;
+  }
+
+  /* ---------- small helpers ---------- */
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function unxml(s) {
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
+      .replace(/&#x([0-9a-fA-F]+);/g, function (_, d) { return String.fromCharCode(parseInt(d, 16)); })
+      .replace(/&amp;/g, '&');
+  }
+  function colIdx(letters) { var n = 0; for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64); return n; }
+  function colName(n) { var s = ''; while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+  function round6(v) { return Math.round(v * 1e6) / 1e6; }
+  function numStr(v) {
+    if (!isFinite(v)) return '0';
+    var s = v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+    return (s === '' || s === '-') ? '0' : s;
+  }
+  function toNum(v) { var n = parseFloat(String(v).replace(/[,\s]/g, '')); return isNaN(n) ? null : n; }
+
+  /* ---------- workbook bits ---------- */
+  function findEntry(zip, name) {
+    for (var i = 0; i < zip.length; i++) if (zip[i].name === name) return zip[i];
+    return null;
+  }
+  function firstSheetPath(zip) {
+    var wb = findEntry(zip, 'xl/workbook.xml'), rels = findEntry(zip, 'xl/_rels/workbook.xml.rels');
+    if (wb && rels) {
+      var wbx = dec(wb.data), rx = dec(rels.data);
+      var sm = /<sheet\b[^>]*>/.exec(wbx);
+      if (sm) {
+        var rid = /r:id="([^"]+)"/.exec(sm[0]);
+        if (rid) {
+          var tags = rx.match(/<Relationship\b[^>]*>/g) || [];
+          for (var i = 0; i < tags.length; i++) {
+            var id = /Id="([^"]+)"/.exec(tags[i]), tg = /Target="([^"]+)"/.exec(tags[i]);
+            if (id && tg && id[1] === rid[1]) {
+              var t = tg[1].replace(/^\.\//, '');
+              if (t.charAt(0) === '/') t = t.slice(1);
+              return t.indexOf('xl/') === 0 ? t : 'xl/' + t;
+            }
+          }
+        }
+      }
+    }
+    return 'xl/worksheets/sheet1.xml';
+  }
+  function parseShared(e) {
+    if (!e) return [];
+    var x = dec(e.data), out = [], m, re = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+    while ((m = re.exec(x))) {
+      var t = '', tm, tre = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+      while ((tm = tre.exec(m[1]))) t += unxml(tm[1]);
+      out.push(t);
+    }
+    return out;
+  }
+
+  /* ---------- sheet parse ---------- */
+  function parseSheet(xml) {
+    var rows = [], m, rowRe = /<row\b([^>]*?)(\/>|>([\s\S]*?)<\/row>)/g;
+    while ((m = rowRe.exec(xml))) {
+      var attrs = m[1], inner = m[3] === undefined ? '' : m[3];
+      var row = { start: m.index, end: m.index + m[0].length, attrs: attrs, inner: inner, cells: [] };
+      var rn = /r="(\d+)"/.exec(attrs);
+      row.num = rn ? +rn[1] : null;
+      var cellRe = /<c\b([^>]*?)(\/>|>([\s\S]*?)<\/c>)/g, cm, seq = 0;
+      while ((cm = cellRe.exec(inner))) {
+        var cattr = cm[1], cinner = cm[3] === undefined ? '' : cm[3];
+        var rm = /r="([A-Z]+)(\d+)"/.exec(cattr);
+        var ci = rm ? colIdx(rm[1]) : (seq + 1);
+        seq = ci;
+        var tm = /t="([^"]*)"/.exec(cattr);
+        row.cells.push({ idx: ci, attrs: cattr, inner: cinner, t: tm ? tm[1] : null, self: cm[2] === '/>' });
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  function cellAt(row, idx) {
+    for (var i = 0; i < row.cells.length; i++) if (row.cells[i].idx === idx) return row.cells[i];
+    return null;
+  }
+  function cellVal(cell, shared) {
+    if (!cell) return '';
+    if (cell.t === 's') { var i = parseInt(cell.inner.replace(/<[^>]*>/g, ''), 10); return shared[i] || ''; }
+    if (cell.t === 'inlineStr') {
+      var t = '', m, re = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+      while ((m = re.exec(cell.inner))) t += unxml(m[1]);
+      return t;
+    }
+    var v = /<v\b[^>]*>([\s\S]*?)<\/v>/.exec(cell.inner);
+    return v ? unxml(v[1]) : '';
+  }
+
+  /* ---------- plan: read the sheet, match rows to page entries ---------- */
+  function plan(bytes, list) {
+    var zip = readZip(bytes);
+    var sheetPath = firstSheetPath(zip);
+    var sheet = findEntry(zip, sheetPath);
+    if (!sheet) throw new Error('nosheet');
+    var shared = parseShared(findEntry(zip, 'xl/sharedStrings.xml'));
+    var xml = dec(sheet.data);
+    var rows = parseSheet(xml);
+
+    var cols = { code: 1, name: 2, sap: 3, actual: 4, diff: 5 };
+    var hdr = null, i, r;
+    for (i = 0; i < rows.length && i < 40; i++) {
+      r = rows[i];
+      var map = {}, hasActual = false, hasSap = false;
+      r.cells.forEach(function (c) { map[c.idx] = norm(cellVal(c, shared)); });
+      Object.keys(map).forEach(function (k) {
+        var v = map[k], n = +k;
+        if (v === 'actual' || v === 'الفعلي' || v === 'الكمية الفعلية') { cols.actual = n; hasActual = true; }
+        else if (v === 'sap') { cols.sap = n; hasSap = true; }
+        else if (v === 'difference' || v === 'diff' || v === 'الفرق') { cols.diff = n; }
+      });
+      if (hasActual) { hdr = r; if (!hasSap) cols.sap = Math.max(1, cols.actual - 1); break; }
+    }
+    var firstData = hdr && hdr.num ? hdr.num + 1 : 2;
+
+    var byCode = {}, byName = {};
+    list.forEach(function (e) {
+      if (e.code) byCode[norm(e.code)] = e;
+      if (e.name) byName[norm(e.name)] = e;
+    });
+
+    /* every data row, all columns as text */
+    var raw = [];
+    rows.forEach(function (row) {
+      if (!row.num || row.num < firstData) return;
+      var vals = {}, any = false;
+      row.cells.forEach(function (c) { var t = cellVal(c, shared).trim(); vals[c.idx] = t; if (t) any = true; });
+      if (!any) return;
+      raw.push({ num: row.num, row: row, vals: vals });
+    });
+
+    /* pick the material-code column: the one whose values match the page's codes most */
+    var skip = {}; skip[cols.actual] = 1; skip[cols.sap] = 1; skip[cols.diff] = 1;
+    var idxs = {};
+    raw.forEach(function (x) { Object.keys(x.vals).forEach(function (k) { idxs[k] = 1; }); });
+    var best = null, bestScore = -1, numericBest = null, numericScore = -1, textBest = null, textScore = -1;
+    Object.keys(idxs).forEach(function (k) {
+      var n = +k;
+      if (skip[n]) return;
+      var hits = 0, nums = 0, texts = 0;
+      raw.slice(0, 40).forEach(function (x) {
+        var v = x.vals[k];
+        if (!v) return;
+        if (byCode[norm(v)]) hits++;
+        if (/^-?\d+([.,]\d+)?$/.test(v)) nums++; else texts++;
+      });
+      if (hits > bestScore) { bestScore = hits; best = n; }
+      if (nums > numericScore) { numericScore = nums; numericBest = n; }
+      if (texts > textScore) { textScore = texts; textBest = n; }
+    });
+    if (best !== null && bestScore > 0) cols.code = best;
+    else if (numericBest !== null) cols.code = numericBest;
+    var afterText = false;
+    raw.slice(0, 40).forEach(function (x) {
+      var v = x.vals[cols.code + 1];
+      if (v && !/^-?\d+([.,]\d+)?$/.test(v)) afterText = true;
+    });
+    cols.name = afterText ? cols.code + 1 : (textBest !== null && textBest !== cols.code ? textBest : cols.code + 1);
+
+    var dataRows = [], used = {};
+    raw.forEach(function (x) {
+      var code = (x.vals[cols.code] || '').trim();
+      var name = (x.vals[cols.name] || '').trim();
+      if (!code && !name) return;
+      var entry = (code && byCode[norm(code)]) || (name && byName[norm(name)]) || null;
+      if (entry) used[entry.key] = 1;
+      dataRows.push({
+        num: x.num, row: x.row, code: code, name: name,
+        actual: toNum(x.vals[cols.actual]),
+        sap: toNum(x.vals[cols.sap]),
+        entry: entry
+      });
+    });
+
+    return {
+      zip: zip, sheetPath: sheetPath, xml: xml, cols: cols,
+      headerNum: hdr ? hdr.num : null, dataRows: dataRows,
+      unmatched: list.filter(function (e) { return !used[e.key]; })
+    };
+  }
+
+  /* ---------- compute the Actual values that would change ---------- */
+  function changes(p, fileUnit) {
+    var out = [];
+    p.dataRows.forEach(function (d) {
+      if (!d.entry) return;
+      var net = d.entry.net;
+      if (net === null || net === undefined || isNaN(net)) return;
+      var v = net;
+      if (d.entry.unit !== fileUnit) v = (d.entry.unit === 'جم') ? net / 1000 : net * 1000;
+      v = round3(v);
+      if (d.actual !== null && Math.abs(v - d.actual) < 0.0005) return;
+      out.push({ d: d, newVal: v, oldVal: d.actual });
+    });
+    return out;
+  }
+
+  function buildRow(row, mods) {
+    var seen = {}, outCells = [];
+    row.cells.forEach(function (c) {
+      seen[c.idx] = 1;
+      if (mods.hasOwnProperty(c.idx)) {
+        var attrs = c.attrs.replace(/\s*t="[^"]*"/, '');
+        outCells.push({ idx: c.idx, text: '<c' + attrs + '>' + mods[c.idx] + '</c>' });
+      } else {
+        outCells.push({ idx: c.idx, text: '<c' + c.attrs + (c.self ? '/>' : '>' + c.inner + '</c>') });
+      }
+    });
+    Object.keys(mods).forEach(function (k) {
+      if (seen[k]) return;
+      outCells.push({ idx: +k, text: '<c r="' + colName(+k) + row.num + '">' + mods[k] + '</c>' });
+    });
+    outCells.sort(function (a, b) { return a.idx - b.idx; });
+    return '<row' + row.attrs + '>' + outCells.map(function (c) { return c.text; }).join('') + '</row>';
+  }
+
+  /* ---------- apply: write only the Actual column, keep everything else ---------- */
+  function apply(p, fileUnit) {
+    var ch = changes(p, fileUnit), xml = p.xml, edits = [];
+    ch.forEach(function (c) {
+      var row = c.d.row, mods = {};
+      mods[p.cols.actual] = '<v>' + numStr(c.newVal) + '</v>';
+      var dcell = cellAt(row, p.cols.diff);
+      if (dcell && /<f\b/.test(dcell.inner) && c.d.sap !== null) {
+        var f = /<f\b[^>]*>[\s\S]*?<\/f>/.exec(dcell.inner);
+        mods[p.cols.diff] = (f ? f[0] : '') + '<v>' + numStr(round6(c.newVal - c.d.sap)) + '</v>';
+      }
+      edits.push({ start: row.start, end: row.end, text: buildRow(row, mods) });
+    });
+    edits.sort(function (a, b) { return b.start - a.start; });
+    edits.forEach(function (e) { xml = xml.slice(0, e.start) + e.text + xml.slice(e.end); });
+    var out = p.zip.map(function (en) { return en.name === p.sheetPath ? { name: en.name, data: enc(xml) } : en; });
+    return writeZip(out);
+  }
+
+  return { plan: plan, changes: changes, apply: apply, _readZip: readZip, _writeZip: writeZip };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
+
 </script>
 <script>
 (function () {
@@ -845,6 +1575,115 @@ if (typeof module !== 'undefined') module.exports = XLSXWriter;
   // Test hook: ?print=1 renders the report view directly (for A4 verification)
   if (/[?&]print=1/.test(location.search)) {
     buildPrintArea();
+  }
+
+
+  /* ===== تحديث ملف الإكسل القديم: عمود Actual بس ===== */
+  var imp = { name: '', plan: null, unit: 'كجم' };
+
+  function impEntries() {
+    var out = [];
+    enteredList().forEach(function (m) {
+      var e = entryOf(m.key), net = netOf(e);
+      if (net === null || isNaN(net)) return;
+      out.push({ key: m.key, code: m.c || '', name: m.n || '', net: net, unit: e.unit || 'جم' });
+    });
+    return out;
+  }
+
+  document.getElementById('btnImp').addEventListener('click', function () {
+    var list = impEntries();
+    if (!list.length) { toast('سجّل أرقام الأول'); return; }
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    inp.style.display = 'none';
+    var pick = document.createElement('button');
+    pick.className = 'dl'; pick.type = 'button'; pick.textContent = 'اختار ملف الإكسل';
+    pick.onclick = function () { inp.click(); };
+    inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) readImp(f, list); };
+    showOv('هنكتب أرقام الصفحة في عمود Actual في الملف ده، واللي اتغير بس. باقي الملف زي ما هو.', [pick, inp]);
+  });
+
+  function readImp(file, list) {
+    imp.name = file.name || 'inventory.xlsx';
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        imp.plan = XLUpd.plan(new Uint8Array(r.result), list);
+        impPreview();
+      } catch (err) {
+        showOv('الملف ده مش مقروء كـ Excel (xlsx). لو بصيغة .xls قديمة، افتحه في Excel واحفظه xlsx وجرب تاني.', []);
+      }
+    };
+    r.readAsArrayBuffer(file);
+  }
+
+  function impPreview() {
+    var p = imp.plan, ch = XLUpd.changes(p, imp.unit), nodes = [];
+
+    var u = document.createElement('div'); u.className = 'u';
+    var lab = document.createElement('span'); lab.textContent = 'أرقام الملف بالـ:'; u.appendChild(lab);
+    ['كجم', 'جم'].forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+      if (imp.unit === v) b.className = 'on';
+      b.onclick = function () { imp.unit = v; impPreview(); };
+      u.appendChild(b);
+    });
+    nodes.push(u);
+
+    var noData = p.dataRows.filter(function (d) { return !d.entry; }).length;
+    var sum = document.createElement('div'); sum.className = 'small';
+    sum.innerHTML = 'الملف: <b>' + escH(imp.name) + '</b><br>' +
+      'صفوف فيها بيانات: ' + p.dataRows.length + '<br>' +
+      'أصناف هتتحدّث: <b>' + ch.length + '</b><br>' +
+      'في الملف ومش متسجل في الصفحة: ' + noData +
+      (p.unmatched.length ? '<br>في الصفحة ومش في الملف: ' + p.unmatched.length : '') +
+      (p.headerNum ? '' : '<br>مفيش عنوان Actual في الملف، فاستخدمت العمود D.');
+    nodes.push(sum);
+
+    if (ch.length) {
+      var wrap = document.createElement('div'); wrap.className = 'scroll';
+      wrap.innerHTML = '<table><thead><tr><th>الصنف</th><th>الكود</th><th>قديم</th><th>جديد</th></tr></thead><tbody>' +
+        ch.slice(0, 300).map(function (c) {
+          return '<tr><td class="nm">' + escH(c.d.name || '—') + '</td><td>' + escH(c.d.code || '—') + '</td><td>' +
+            (c.oldVal === null ? '—' : fmt(c.oldVal)) + '</td><td><b>' + fmt(c.newVal) + '</b></td></tr>';
+        }).join('') + '</tbody></table>';
+      nodes.push(wrap);
+      var dl = document.createElement('button');
+      dl.className = 'dl'; dl.type = 'button'; dl.textContent = '⬇ نزّل الملف بعد التعديل';
+      dl.onclick = impDownload;
+      nodes.push(dl);
+    } else {
+      var msg = document.createElement('div'); msg.className = 'small';
+      msg.textContent = 'مفيش أرقام مختلفة: الأرقام اللي في الصفحة هي هي اللي في الملف، أو مفيش صنف مشترك بينهم.';
+      nodes.push(msg);
+    }
+    showOv('عمود Actual بس هو اللي بيتغير. لو الأرقام طلعت بفرق 1000، غيّر الوحدة فوق.', nodes);
+  }
+
+  function impDownload() {
+    var out;
+    try { out = XLUpd.apply(imp.plan, imp.unit); }
+    catch (e) { toast('حصلت مشكلة في تعديل الملف', 2500); return; }
+    var blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var fname = imp.name.replace(/\.xlsx$/i, '') + ' - محدّث.xlsx';
+    var file = null;
+    try { file = new File([blob], fname, { type: blob.type }); } catch (e) {}
+    function fallback() {
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = fname; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      showOv('لو التحميل ما اشتغلش، نزّل من هنا:', [linkNode(blob, fname, 'تحميل الملف')]);
+    }
+    if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'جرد الخامات' }).then(function () {
+        toast('الملف جاهز ✓', 2500);
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2000); return; }
+        fallback();
+      });
+    } else fallback();
   }
 
   render();
