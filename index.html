@@ -1978,9 +1978,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old);
       else old();
       function old() {
-        var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
         try { document.execCommand('copy'); done(); } catch (e) { toast(t('copyNo'), 2500); }
-        t.remove();
+        ta.remove();
       }
     };
     return b;
@@ -2030,14 +2030,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var open = openKey === m.key ? ' open' : '';
       var ed = '';
       if (openKey === m.key) {
-        var g = e ? e.gross : '', t = e ? e.tare : '', unit = e ? (e.unit || 'جم') : (m.u || 'جم');
+        var g = e ? e.gross : '', tare = e ? e.tare : '', unit = e ? (e.unit || 'جم') : (m.u || 'جم');
         var netVal = e ? netOf(e) : null;
         var neg = netVal !== null && netVal < 0 ? ' neg' : '';
         ed = '<div class="editor">' +
           '<div class="erow"><div class="lab"><b>' + t('labGross') + '</b><small>' + t('labGrossSub') + '</small></div>' +
             '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="gross" value="' + (g === undefined ? '' : g) + '" placeholder="0"></div>' +
           '<div class="erow"><div class="lab"><b>' + t('labTare') + '</b><small>' + t('labTareSub') + '</small></div>' +
-            '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="tare" value="' + (t === undefined ? '' : t) + '" placeholder="0"></div>' +
+            '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="tare" value="' + (tare === undefined ? '' : tare) + '" placeholder="0"></div>' +
           '<div class="erow"><div class="lab"><b>' + t('labNet') + '</b><small>' + t('labNetSub') + '</small></div>' +
             '<div class="net' + neg + '">' + (netVal === null ? '—' : fmt(netVal) + ' ' + unit) + '</div></div>' +
           '<div class="unit-toggle"><span>' + t('unitLbl') + '</span>' +
@@ -3083,13 +3083,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   }
 
   function impFail(title, msg) {
-    var t = document.createElement('div');
-    t.className = 'small';
-    t.textContent = msg;
+    var box = document.createElement('div');
+    box.className = 'small';
+    box.textContent = msg;
     var again = document.createElement('button');
     again.className = 'dl'; again.type = 'button'; again.textContent = t('tryAnother');
     again.onclick = function () { document.getElementById('ov').style.display = 'none'; document.getElementById('btnImp').click(); };
-    showOv(title, [t, again]);
+    showOv(title, [box, again]);
   }
 
   document.getElementById('btnImp').addEventListener('click', function () {
