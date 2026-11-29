@@ -3831,7 +3831,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var cur = entryOf(k);
       prev.push({ k: k, e: cur ? { gross: cur.gross, tare: cur.tare, unit: cur.unit } : null });
       var e = cur || { gross: '', tare: '', unit: 'جم' };
-      e.gross = g; e.tare = tr;
+      if (r.netOnly) { e.gross = g; e.tare = tr; }
+      else { if (g) e.gross = g; if (tr) e.tare = tr; } // a blank field keeps the existing value
       state.entries[k] = e; n++;
     });
     if (!n) return;
@@ -3985,6 +3986,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var pg = r.netOnly ? r.net : r.gross, pt = r.netOnly ? '0' : r.tare;
       r.ow = (e && (String(e.gross) !== String(pg) || String(e.tare) !== String(pt)))
         ? t('scanOw', { g: e.gross || '—', t: e.tare || '—' }) : '';
+      // rows with a missing value start unchecked: the user completes them before اعتماد
+      var incomplete = r.netOnly ? (r.net || '') === '' : ((r.gross || '') === '' || (r.tare || '') === '');
+      if (incomplete) r.on = false;
     });
   }
 
@@ -4005,7 +4009,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   });
 
   /* ===== Gemini vision reading (optional; the user's own free key, stored on-device) ===== */
-  var GEM_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+  var GEM_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-flash-latest'];
   function gemKey() { try { return localStorage.getItem('gard.geminiKey') || ''; } catch (e) { return ''; } }
   function gemStatus() {
     var el = document.getElementById('gemStat');
@@ -4050,6 +4054,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
         body: JSON.stringify(body)
       }).then(function (r) {
         if (r.status === 404) { lastErr = new Error('model'); return attempt(); }
+        if (r.status === 503 && !attempt.retried) {
+          // demand spike: wait a moment and retry the same model once
+          attempt.retried = true; i--;
+          return new Promise(function (res) { setTimeout(res, 2000); }).then(attempt);
+        }
         if (!r.ok) { var e = new Error('gemini'); e.status = r.status; throw e; }
         return r.json();
       });
@@ -4139,4 +4148,4 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 })();
 </script>
 </body>
-  </html>
+      </html>
