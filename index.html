@@ -432,6 +432,12 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
   #impov .imp-unit { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.85rem; color:var(--muted); }
   #impov .imp-unit select { font-family:inherit; font-size:.9rem; padding:6px 10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--line); }
   .srow .warn { color:#e8a04a; }
+  #scanov .gem-box { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  #scanov .gem-lbl { font-size:.82rem; color:var(--text); font-weight:700; display:block; margin-bottom:6px; }
+  #scanov .gem-row { display:flex; gap:8px; align-items:center; }
+  #scanov .gem-row input { flex:1; padding:10px; font-size:.9rem; font-family:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; outline:none; }
+  #scanov .gem-row .go2 { width:auto; margin-top:0; padding:10px 16px; }
+  #scanov .gem-stat { font-size:.75rem; color:var(--green); margin-top:6px; }
 </style>
 </head>
 <body>
@@ -497,6 +503,15 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     <div class="scan-hint" id="scanHint"></div>
     <button class="go" id="scanTake" type="button">📷</button>
     <button class="go2" id="scanPick" type="button">🖼</button>
+    <div class="gem-box">
+      <label class="gem-lbl" id="gemKeyLbl" for="gemKey"></label>
+      <div class="gem-row">
+        <input type="password" id="gemKey" dir="ltr" autocomplete="off" placeholder="AIza...">
+        <button class="go2" id="gemSave" type="button"></button>
+      </div>
+      <div class="gem-stat" id="gemStat"></div>
+      <div class="scan-hint" id="gemHint"></div>
+    </div>
   </div>
   <div id="scanProg" style="display:none">
     <div class="scan-status" id="scanStatus"></div>
@@ -1986,7 +2001,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     impApplied: ['اتسجّلت {n} خامة من الاستيراد ✓', 'Applied {n} materials from the import ✓'],
     impUndoMsg: ['تسجيل {n} خامة من الاستيراد', 'Applied {n} materials from the import'],
     impEmpty: ['الصق الأرقام الأول.', 'Paste the numbers first.'],
-    impNone: ['ولا سطر اتعرف على خامة من القائمة. اتأكد من الصيغة: الكود وبعده الأرقام في سطر واحد.', 'No line matched a material from the list. Check the format: code then numbers on one line.']
+    impNone: ['ولا سطر اتعرف على خامة من القائمة. اتأكد من الصيغة: الكود وبعده الأرقام في سطر واحد.', 'No line matched a material from the list. Check the format: code then numbers on one line.'],
+    gemKeyLbl: ['مفتاح Gemini للقراءة الذكية (بيقرا الخط اليدوي)', 'Gemini key for smart reading (reads handwriting)'],
+    gemHint: ['مفتاح مجاني من Google AI Studio: aistudio.google.com/apikey — بيتخزّن على جهازك بس، ومش بيتبعت لأي حد غير Google وقت القراءة. من غير مفتاح بيشتغل القارئ الداخلي.', 'Free key from Google AI Studio: aistudio.google.com/apikey — stored only on your device, sent only to Google when reading. Without a key, the built-in reader is used.'],
+    gemSave: ['حفظ المفتاح', 'Save key'],
+    gemOn: ['القراءة الذكية مفعّلة ✓', 'Smart reading on ✓'],
+    gemOff: ['القراءة الذكية غير مفعّلة — هيشتغل القارئ الداخلي', 'Smart reading off — the built-in reader will be used'],
+    gemSaved: ['اتحفظ المفتاح ✓', 'Key saved ✓'],
+    gemCleared: ['اتمسح المفتاح — هيشتغل القارئ الداخلي', 'Key cleared — the built-in reader will be used'],
+    gemReading: ['القراءة الذكية بتقرا الورقة…', 'Smart reading is reading the sheet…'],
+    gemBadKey: ['المفتاح مش شغال. اتأكد إنه متنسخ صح من AI Studio.', 'The key is not working. Make sure it was copied correctly from AI Studio.'],
+    gemFail: ['القراءة الذكية فشلت (نت أو حصة). جرّب تاني، أو امسح المفتاح عشان يرجع القارئ الداخلي.', 'Smart reading failed (network or quota). Try again, or clear the key to use the built-in reader.']
   };
   function lang() { return state.lang === 'ar' ? 'ar' : 'en'; }
   function t(k, v) {
@@ -2008,6 +2033,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
     ['scanMore', 'scanMore'], ['scanReset', 'scanReset'], ['scanReviewHint', 'scanReviewHint'],
     ['btnImport', 'impBtn'], ['impTitle', 'impTitle'], ['impHint', 'impHint'], ['impUnitLbl', 'impUnitLbl'], ['impGo', 'impGo'], ['impText', 'impPh', 'ph'],
+    ['gemKeyLbl', 'gemKeyLbl'], ['gemSave', 'gemSave'], ['gemHint', 'gemHint'],
     ['dockHint', 'dockHint'], ['undoBtn', 'undo'], ['addTitle', 'addTitle'], ['tabOneT', 'tabOne'], ['tabManyT', 'tabMany'],
     ['unitOptLbl', 'unitOpt'], ['uNone', 'unitNone'], ['uG', 'unitG'], ['uKG', 'unitKG'], ['addBtn', 'add'], ['bulkLbl', 'bulkHint'], ['bulkBtn', 'addAll'],
     ['stkTitle', 'stkTitle'], ['stkSizeLbl', 'stkSize'], ['stkCustomLbl', 'stkCustomSize'], ['stkMatsLbl', 'stkMatsCopies'],
@@ -3829,12 +3855,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     scanSetProg(t('scanLoadReader'), 0.02);
     prepImage(f).then(function (canvas) {
       document.getElementById('scanThumb').src = canvas.toDataURL('image/jpeg', 0.6);
+      if (gemKey()) {
+        // smart reading: the whole photo goes to Gemini with the user's own key
+        scanSetProg(t('gemReading'), 0.5);
+        return gemScan(canvas).then(function (arr) {
+          var res = gemToRows(arr);
+          impToReview(res, scan.order.length > 0);
+          window.__scanDebug = { mode: 'gemini', raw: arr.length, found: res.found.length, unmatched: res.unmatched.length };
+          scanShow('review');
+          scanRenderReview();
+        }).catch(function (err) {
+          if (scan.order.length) { scanShow('review'); scanRenderReview(); }
+          else scanShow('start');
+          toast(err && (err.status === 400 || err.status === 403) ? t('gemBadKey') : t('gemFail'), 5000);
+        });
+      }
       return scanWorker().then(function (w) {
         return w.recognize(canvas).then(function (ret) {
           return { canvas: canvas, lines: ocrLines(ret) };
         });
       });
     }).then(function (r) {
+      if (!r) return; // the Gemini branch already showed the review
       var res = scanParse(r.lines, r.canvas);
       scanMerge(res);
       window.__scanDebug = { nlines: r.lines.length, found: res.found.length, unmatched: res.unmatched.length, sample: r.lines.slice(0, 60).map(function (l) { return l.text; }) };
@@ -3866,14 +3908,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     return t('impNetWarn', { n: fmt(nv), c: fmt(c) });
   }
 
-  function impParse(text, factor) {
+  function makeMatcher() {
     var codeIdx = {}, nameIdx = {};
     allMaterials().forEach(function (m) {
       if (m.c) codeIdx[String(m.c).toUpperCase()] = m.key;
       var nn = normName(m.n);
       if (nn) nameIdx[nn] = m.key;
     });
-    function matchCode(tok) {
+    return function matchCode(tok) {
       var d = normDigits(tok).replace(/[^0-9]/g, '');
       if (/^\d{4,7}$/.test(d) && codeIdx[d]) return codeIdx[d];
       var an = normDigits(tok).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -3888,7 +3930,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var ks = Object.keys(hits);
       if (ks.length === 1) return hits[ks[0]];
       return null;
-    }
+    };
+  }
+  function impParse(text, factor) {
+    var matchCode = makeMatcher();
     var found = [], unmatched = [];
     text.split(/\r?\n/).forEach(function (line) {
       var raw = line.trim();
@@ -3916,20 +3961,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     return { found: found, unmatched: unmatched };
   }
 
-  function impToReview(res) {
+  function impToReview(res, merge) {
     var mats = {};
     allMaterials().forEach(function (m) { mats[m.key] = m; });
-    scan.rows = {}; scan.order = []; scan.unmatched = res.unmatched.slice(0, 80);
+    if (!merge) { scan.rows = {}; scan.order = []; scan.unmatched = []; }
+    scan.unmatched = scan.unmatched.concat(res.unmatched).slice(0, 80);
     res.found.forEach(function (f) {
       var m = mats[f.key];
-      if (!m || scan.rows[f.key]) return;
-      var r = { key: f.key, name: m.n, code: m.c || '', gross: f.gross || '', tare: f.tare || '', net: f.net || '', netOnly: !!f.net, sheetN: f.sheetN || '', crop: null, on: true, ow: '' };
+      if (!m) return;
+      var r = scan.rows[f.key];
+      if (!r) {
+        r = { key: f.key, name: m.n, code: m.c || '', gross: '', tare: '', net: '', netOnly: false, sheetN: '', crop: null, on: true, ow: '' };
+        scan.rows[f.key] = r;
+        scan.order.push(f.key);
+      }
+      if (f.net) { r.net = f.net; r.netOnly = true; r.gross = ''; r.tare = ''; r.sheetN = ''; }
+      else {
+        if (f.gross) { r.gross = f.gross; r.netOnly = false; }
+        if (f.tare !== undefined && f.tare !== '') r.tare = f.tare;
+        if (f.sheetN !== undefined) r.sheetN = f.sheetN;
+      }
       var e = entryOf(f.key);
       var pg = r.netOnly ? r.net : r.gross, pt = r.netOnly ? '0' : r.tare;
       r.ow = (e && (String(e.gross) !== String(pg) || String(e.tare) !== String(pt)))
         ? t('scanOw', { g: e.gross || '—', t: e.tare || '—' }) : '';
-      scan.rows[f.key] = r;
-      scan.order.push(f.key);
     });
   }
 
@@ -3948,6 +4003,88 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     scanShow('review');
     scanRenderReview();
   });
+
+  /* ===== Gemini vision reading (optional; the user's own free key, stored on-device) ===== */
+  var GEM_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+  function gemKey() { try { return localStorage.getItem('gard.geminiKey') || ''; } catch (e) { return ''; } }
+  function gemStatus() {
+    var el = document.getElementById('gemStat');
+    if (el) el.textContent = gemKey() ? t('gemOn') : t('gemOff');
+  }
+  document.getElementById('gemSave').addEventListener('click', function () {
+    var v = document.getElementById('gemKey').value.trim();
+    try { if (v) localStorage.setItem('gard.geminiKey', v); else localStorage.removeItem('gard.geminiKey'); } catch (e) {}
+    gemStatus();
+    toast(t(v ? 'gemSaved' : 'gemCleared'), 2500);
+  });
+  document.getElementById('gemKey').value = gemKey();
+  gemStatus();
+
+  var GEM_PROMPT = 'This photo is a handwritten inventory sheet (Arabic: ورقة جرد). ' +
+    'It is a table. Columns from one side: material code (printed, like AF1001, S1007, VF1018), then G = gross weight, T = tare weight, N = net weight, then a notes column. ' +
+    'All weights are in kilograms and handwritten; G - T = N. Some rows have the G and T cells shaded or crossed out and only N is filled. ' +
+    'Read EVERY data row from top to bottom and answer with a JSON array only: [{"code":"AF1001","g":27.8,"t":18,"n":9.8}]. ' +
+    'Use null for empty cells. No header row, no notes, no markdown, no text outside the JSON array.';
+
+  function gemScan(canvas) {
+    var cv = canvas;
+    if (cv.width > 1600) {
+      var c2 = document.createElement('canvas');
+      c2.width = 1600;
+      c2.height = Math.round(cv.height * 1600 / cv.width);
+      c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height);
+      cv = c2;
+    }
+    var b64 = cv.toDataURL('image/jpeg', 0.85).split(',')[1];
+    var body = {
+      contents: [{ parts: [{ text: GEM_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+      generationConfig: { temperature: 0, response_mime_type: 'application/json' }
+    };
+    var i = 0, lastErr = null;
+    function attempt() {
+      if (i >= GEM_MODELS.length) throw lastErr || new Error('gemini');
+      var model = GEM_MODELS[i++];
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(gemKey()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        if (r.status === 404) { lastErr = new Error('model'); return attempt(); }
+        if (!r.ok) { var e = new Error('gemini'); e.status = r.status; throw e; }
+        return r.json();
+      });
+    }
+    return attempt().then(function (j) {
+      var parts = ((((j.candidates || [])[0] || {}).content || {}).parts) || [];
+      var txt = parts.map(function (p) { return p.text || ''; }).join('');
+      var m = txt.match(/\[[\s\S]*\]/);
+      if (!m) throw new Error('parse');
+      return JSON.parse(m[0]);
+    });
+  }
+
+  function gemToRows(arr) {
+    var matchCode = makeMatcher();
+    var found = [], unmatched = [];
+    function kg(x) {
+      if (x === null || x === undefined || x === '') return '';
+      var v = Number(x);
+      if (!isFinite(v) || v < 0 || v > 100000) return '';
+      return String(Math.round(v * 1000 * 100) / 100);
+    }
+    (arr || []).forEach(function (r) {
+      if (!r || !r.code) return;
+      var key = matchCode(String(r.code));
+      var g = kg(r.g), tr = kg(r.t), n = kg(r.n);
+      if (!key) {
+        unmatched.push(String(r.code) + ' ' + [g, tr, n].filter(function (x) { return x !== ''; }).join(' '));
+        return;
+      }
+      if (g === '' && tr === '' && n !== '') found.push({ key: key, net: n });
+      else if (g !== '' || tr !== '') found.push({ key: key, gross: g, tare: tr, sheetN: n });
+    });
+    return { found: found, unmatched: unmatched };
+  }
 
   // Test hook: ?scantest=1 draws a synthetic printed sheet and runs the scan pipeline on it (visual verification only)
   if (/[?&]scantest=1/.test(location.search)) {
