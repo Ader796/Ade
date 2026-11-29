@@ -3375,7 +3375,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
           return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; });
         });
       }
-      return mk('eng+ara').catch(function () { return mk('eng'); });
+      // the sheet's codes/numbers are Latin; 'ara' only added noise tokens to every line
+      return mk('eng');
     });
     scan.workerP.catch(function () { scan.workerP = null; });
     return scan.workerP;
@@ -3455,7 +3456,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   function ocrLines(ret) {
     var data = ret && ret.data ? ret.data : {};
     var words = (data.words || []).filter(function (w) {
-      return w && w.text && w.text.trim() && w.bbox && (w.confidence == null || w.confidence > 10);
+      // handwritten digits get very low OCR confidence; keep them anyway (the review screen verifies)
+      return w && w.text && w.text.trim() && w.bbox && (w.confidence == null || w.confidence > 10 || /[0-9\u0660-\u0669]/.test(w.text));
     });
     if (words.length) {
       words = words.slice().sort(function (a, b) {
@@ -3771,7 +3773,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
         });
       });
     }).then(function (r) {
-      scanMerge(scanParse(r.lines, r.canvas));
+      var res = scanParse(r.lines, r.canvas);
+      scanMerge(res);
+      window.__scanDebug = { nlines: r.lines.length, found: res.found.length, unmatched: res.unmatched.length, sample: r.lines.slice(0, 60).map(function (l) { return l.text; }) };
       scanShow('review');
       scanRenderReview();
     }).catch(function () {
