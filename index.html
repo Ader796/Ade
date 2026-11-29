@@ -1792,12 +1792,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
   var state = load();
 
+  // One-time migration: weights are kilograms now. Old entries were grams;
+  // back them up, convert to kg and tag them كجم.
+  function migrateKg() {
+    if (state.kgMigrated) return;
+    try { localStorage.setItem(KEY + '.prekg.bak', JSON.stringify(state.entries)); } catch (e) {}
+    Object.keys(state.entries).forEach(function (k) {
+      var e = state.entries[k];
+      if (e && (e.unit || 'جم') === 'جم') {
+        var g = parseFloat(e.gross), tr = parseFloat(e.tare);
+        if (e.gross !== '' && !isNaN(g)) e.gross = String(Math.round(g) / 1000);
+        if (e.tare !== '' && !isNaN(tr)) e.tare = String(Math.round(tr) / 1000);
+        e.unit = 'كجم';
+      }
+    });
+    state.kgMigrated = true;
+    save();
+  }
+  migrateKg();
+
   // Test hook: ?seed=1 preloads sample data (used for visual verification only)
   if (/[?&]seed=1/.test(location.search) && Object.keys(state.entries).length === 0) {
-    state.entries['166915'] = { gross: 1500, tare: 250, unit: 'جم' };
-    state.entries['166917'] = { gross: 800.4, tare: 100.2, unit: 'جم' };
+    state.entries['166915'] = { gross: 1.5, tare: 0.25, unit: 'كجم' };
+    state.entries['166917'] = { gross: 0.8004, tare: 0.1002, unit: 'كجم' };
     state.custom.push({ c: '', n: 'خامة تجريبية للمعاينة' });
-    state.entries['custom:0'] = { gross: 2000, tare: 500, unit: 'كجم' };
+    state.entries['custom:0'] = { gross: 2, tare: 0.5, unit: 'كجم' };
     save();
   }
 
@@ -2019,7 +2038,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     if (v) for (var n in v) s = s.split('{' + n + '}').join(String(v[n]));
     return s;
   }
-  function unitL(u) { u = u || 'جم'; return lang() === 'ar' ? u : stkUnit(u); }
+  function unitL(u) { u = u || 'كجم'; return lang() === 'ar' ? u : stkUnit(u); }
   function rptDate() { return new Date().toLocaleDateString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); }
   function rptCols() { return [t('colNum'), t('colCode'), t('colMat'), t('colGross'), t('colTare'), t('colNet'), t('colUnit')]; }
   function fmtLabel(f) {
@@ -2147,9 +2166,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var totG = 0, has = false;
     entered.forEach(function (m) {
       var e = entryOf(m.key), n = netOf(e);
-      if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
+      if (n !== null) { totG += (e.unit || 'كجم') === 'جم' ? n / 1000 : n; has = true; }
     });
-    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' ' + unitL('جم') : '0';
+    document.getElementById('stTotal').textContent = has ? fmt(Math.round(totG * 1000) / 1000) + ' ' + unitL('كجم') : '0';
 
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
@@ -2169,7 +2188,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       var open = openKey === m.key ? ' open' : '';
       var ed = '';
       if (openKey === m.key) {
-        var g = e ? e.gross : '', tare = e ? e.tare : '', unit = e ? (e.unit || 'جم') : (m.u || 'جم');
+        var g = e ? e.gross : '', tare = e ? e.tare : '', unit = e ? (e.unit || 'كجم') : (m.u || 'كجم');
         var netVal = e ? netOf(e) : null;
         var neg = netVal !== null && netVal < 0 ? ' neg' : '';
         ed = '<div class="editor">' +
@@ -2213,7 +2232,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var ub = ev.target.closest('.ubtn');
     if (ub) {
       var k2 = ub.getAttribute('data-k');
-      var e = entryOf(k2) || { gross: '', tare: '', unit: 'جم' };
+      var e = entryOf(k2) || { gross: '', tare: '', unit: 'كجم' };
       e.unit = ub.getAttribute('data-u');
       state.entries[k2] = e; save(); render();
       return;
@@ -2237,7 +2256,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var inp = ev.target.closest('input[data-f]');
     if (!inp) return;
     var k = inp.getAttribute('data-k'), f = inp.getAttribute('data-f');
-    var e = entryOf(k) || { gross: '', tare: '', unit: 'جم' };
+    var e = entryOf(k) || { gross: '', tare: '', unit: 'كجم' };
     e[f] = inp.value;
     if (e.gross === '' && e.tare === '') delete state.entries[k];
     else state.entries[k] = e;
@@ -2245,7 +2264,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     // update net + badges without re-rendering (keeps focus)
     var mat = inp.closest('.mat');
     var netEl = mat.querySelector('.net');
-    var cur = entryOf(k), net = cur ? netOf(cur) : null, unit = cur ? (cur.unit || 'جم') : 'جم';
+    var cur = entryOf(k), net = cur ? netOf(cur) : null, unit = cur ? (cur.unit || 'كجم') : 'كجم';
     netEl.textContent = net === null ? '—' : fmt(net) + ' ' + unitL(unit);
     netEl.classList.toggle('neg', net !== null && net < 0);
     renderStatsOnly();
@@ -2257,9 +2276,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var totG = 0, has = false;
     entered.forEach(function (m) {
       var e = entryOf(m.key), n = netOf(e);
-      if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
+      if (n !== null) { totG += (e.unit || 'كجم') === 'جم' ? n / 1000 : n; has = true; }
     });
-    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' ' + unitL('جم') : '0';
+    document.getElementById('stTotal').textContent = has ? fmt(Math.round(totG * 1000) / 1000) + ' ' + unitL('كجم') : '0';
     document.getElementById('btnXls').disabled = entered.length === 0;
     document.getElementById('btnPdf').disabled = entered.length === 0;
     document.getElementById('btnStk').disabled = entered.length === 0;
@@ -2420,7 +2439,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var i = 0;
     enteredList().forEach(function (m) {
       i++;
-      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var e = entryOf(m.key), unit = e.unit || 'كجم';
       var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
       rows.push([i, m.c || '', m.n, isNaN(g) ? '' : g, isNaN(t) ? '' : t, n === null ? '' : { s: fmt(n), bold: true }, unitL(unit)]);
     });
@@ -2463,7 +2482,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
           });
           var n = Object.keys(s.entries).length;
           if (!confirm(t('restoreConfirm', { n: n }))) return;
-          state = s; save(); render();
+          state = s; migrateKg(); save(); render();
           toast(t('restoredN', { n: n }), 3000);
           document.getElementById('ov').style.display = 'none';
         } catch (e) { toast(t('badBackup'), 3000); }
@@ -2510,7 +2529,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var i = 0;
     enteredList().forEach(function (m) {
       i++;
-      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var e = entryOf(m.key), unit = e.unit || 'كجم';
       var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
       html += '<tr><td>' + i + '</td><td>' + escH(m.c || '—') + '</td><td>' + escH(m.n) + '</td><td class="num">' + (isNaN(g) ? '—' : fmt(g)) + '</td><td class="num">' + (isNaN(t) ? '—' : fmt(t)) + '</td><td class="num"><b>' + (n === null ? '—' : fmt(n)) + '</b></td><td>' + escH(unitL(unit)) + '</td></tr>';
     });
@@ -2565,7 +2584,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     list.forEach(function (m) {
       i++;
       if (y + rowH > H - M - 60) newPage();
-      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var e = entryOf(m.key), unit = e.unit || 'كجم';
       var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
       if (n !== null) { if (unit === 'جم') { totG += n; hg = true; } else { totK += n; hk = true; } }
       cell(0, i, y, rowH); cell(1, m.c || '—', y, rowH); cell(2, m.n, y, rowH);
@@ -2637,7 +2656,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     return stkScopeList().filter(function (m) { return !stk.sel || stk.sel[m.key] !== false; });
   }
   function stkData(m) {
-    var e = entryOf(m.key), unit = (e && e.unit) || m.u || 'جم';
+    var e = entryOf(m.key), unit = (e && e.unit) || m.u || 'كجم';
     var g = e ? parseFloat(e.gross) : NaN, t = e ? parseFloat(e.tare) : NaN;
     return { n: m.n, c: m.c || '', g: isNaN(g) ? null : g, t: isNaN(t) ? null : t, net: e ? netOf(e) : null, u: unit };
   }
@@ -3186,7 +3205,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     enteredList().forEach(function (m) {
       var e = entryOf(m.key), net = netOf(e);
       if (net === null || isNaN(net)) return;
-      out.push({ key: m.key, code: m.c || '', name: m.n || '', net: net, unit: e.unit || 'جم' });
+      out.push({ key: m.key, code: m.c || '', name: m.n || '', net: net, unit: e.unit || 'كجم' });
     });
     return out;
   }
@@ -3830,9 +3849,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       }
       var cur = entryOf(k);
       prev.push({ k: k, e: cur ? { gross: cur.gross, tare: cur.tare, unit: cur.unit } : null });
-      var e = cur || { gross: '', tare: '', unit: 'جم' };
+      var e = cur || { gross: '', tare: '', unit: 'كجم' };
       if (r.netOnly) { e.gross = g; e.tare = tr; }
       else { if (g) e.gross = g; if (tr) e.tare = tr; } // a blank field keeps the existing value
+      e.unit = 'كجم'; // scanned/imported numbers are kilograms
       state.entries[k] = e; n++;
     });
     if (!n) return;
@@ -3905,7 +3925,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var g = parseFloat(r.gross), tr = parseFloat(r.tare), nv = parseFloat(r.sheetN);
     if (isNaN(g) || isNaN(tr) || isNaN(nv)) return '';
     var c = Math.round((g - tr) * 100) / 100;
-    if (Math.abs(c - nv) <= 100) return '';
+    if (Math.abs(c - nv) <= 0.1) return '';
     return t('impNetWarn', { n: fmt(nv), c: fmt(c) });
   }
 
@@ -3952,7 +3972,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
         if (v === null) { unmatched.push(raw); return; }
         nums.push(v);
       }
-      var rd = function (x) { return Math.round(x * factor * 100) / 100; };
+      var rd = function (x) { return Math.round(x * factor * 1000) / 1000; };
       if (nums.length === 1) found.push({ key: key, net: String(rd(nums[0])) });
       else if (nums.length === 3 && nums[0] === 0 && nums[1] === 0) found.push({ key: key, net: String(rd(nums[2])) });
       else if (nums.length === 3) found.push({ key: key, gross: String(rd(nums[0])), tare: String(rd(nums[1])), sheetN: String(rd(nums[2])) });
@@ -3995,7 +4015,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   document.getElementById('impGo').addEventListener('click', function () {
     var txt = document.getElementById('impText').value;
     if (!txt.trim()) { toast(t('impEmpty'), 2500); return; }
-    var factor = document.getElementById('impUnit').value === 'kg' ? 1000 : 1;
+    var factor = document.getElementById('impUnit').value === 'kg' ? 1 : 0.001;
     var res = impParse(txt, factor);
     impToReview(res);
     if (!scan.order.length) { toast(t('impNone'), 4000); return; }
@@ -4079,7 +4099,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if (x === null || x === undefined || x === '') return '';
       var v = Number(x);
       if (!isFinite(v) || v < 0 || v > 100000) return '';
-      return String(Math.round(v * 1000 * 100) / 100);
+      return String(Math.round(v * 1000) / 1000);
     }
     (arr || []).forEach(function (r) {
       if (!r || !r.code) return;
@@ -4148,4 +4168,4 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 })();
 </script>
 </body>
-      </html>
+ </html>
