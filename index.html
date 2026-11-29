@@ -390,13 +390,13 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
   html.light .delconf { background: rgba(220,38,38,.08); border-color: rgba(220,38,38,.4); }
   html.light .delconf .yes { color: #fff; }
   /* ===== sheet scan (OCR) ===== */
-  #scanov { position:fixed; inset:0; z-index:97; background:rgba(5,9,20,.8); display:none; align-items:flex-end; justify-content:center; }
-  #scanov .sheet { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--card); border-radius:20px 20px 0 0; border:1px solid var(--line); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
-  #scanov h3 { color:var(--gold2); margin-bottom:10px; display:flex; align-items:center; }
-  #scanov h3 .x { margin-inline-start:auto; background:transparent; border:none; color:var(--muted); font-size:1.6rem; cursor:pointer; }
-  #scanov .scan-hint { font-size:.8rem; color:var(--muted); line-height:1.8; margin-bottom:10px; }
-  #scanov .go { width:100%; padding:14px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
-  #scanov .go2 { width:100%; padding:11px; margin-top:8px; border-radius:12px; background:var(--bg); color:var(--gold2); border:1px solid var(--line); font-weight:700; font-size:.9rem; font-family:inherit; cursor:pointer; }
+  #scanov, #impov { position:fixed; inset:0; z-index:97; background:rgba(5,9,20,.8); display:none; align-items:flex-end; justify-content:center; }
+  #scanov .sheet, #impov .sheet { width:100%; max-width:720px; max-height:92vh; overflow:auto; background:var(--card); border-radius:20px 20px 0 0; border:1px solid var(--line); padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  #scanov h3, #impov h3 { color:var(--gold2); margin-bottom:10px; display:flex; align-items:center; }
+  #scanov h3 .x, #impov h3 .x { margin-inline-start:auto; background:transparent; border:none; color:var(--muted); font-size:1.6rem; cursor:pointer; }
+  #scanov .scan-hint, #impov .scan-hint { font-size:.8rem; color:var(--muted); line-height:1.8; margin-bottom:10px; }
+  #scanov .go, #impov .go { width:100%; padding:14px; border:none; border-radius:12px; background:var(--gold); color:#20160a; font-weight:800; font-size:1rem; font-family:inherit; cursor:pointer; }
+  #scanov .go2, #impov .go2 { width:100%; padding:11px; margin-top:8px; border-radius:12px; background:var(--bg); color:var(--gold2); border:1px solid var(--line); font-weight:700; font-size:.9rem; font-family:inherit; cursor:pointer; }
   .scan-bar { height:8px; background:var(--bg); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin:10px 0; }
   #scanBarFill { height:100%; width:0; background:var(--gold); transition:width .2s; }
   .scan-status { font-size:.85rem; color:var(--gold2); margin:6px 0; }
@@ -411,7 +411,8 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
   .srow .cd2 { font-size:.68rem; color:var(--muted); }
   .srow .ow { font-size:.68rem; color:var(--gold2); }
   .srow .nums { display:flex; gap:6px; flex:none; align-items:center; }
-  .srow .nums input { width:72px; padding:8px 6px; text-align:center; font-size:.95rem; font-family:inherit; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; outline:none; }
+  .srow .nums input { width:92px; padding:8px 6px; text-align:center; font-size:.95rem; font-family:inherit; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; outline:none; -moz-appearance:textfield; appearance:textfield; }
+  .srow .nums input::-webkit-outer-spin-button, .srow .nums input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   .srow .nums input:focus { border-color:var(--gold); }
   .srow .nums .nl { font-size:.62rem; color:var(--muted); display:block; text-align:center; margin-bottom:2px; }
   #scanUnmatchedBox { margin:8px 0; font-size:.78rem; color:var(--muted); }
@@ -422,6 +423,15 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     background: linear-gradient(160deg, #14342a, #10231d); color: var(--green);
     border: 1px solid var(--green); border-radius: 10px;
   }
+  .dock .bk button.imp2 {
+    padding: 10px 8px; font-size: .78rem; font-weight: 800;
+    background: linear-gradient(160deg, #12313d, #0d222b); color: #7fd4c1;
+    border: 1px solid #2e8b74; border-radius: 10px;
+  }
+  #impov textarea { width:100%; min-height:160px; padding:12px; margin-bottom:10px; font-size:.95rem; font-family:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; outline:none; resize:vertical; direction:ltr; text-align:left; }
+  #impov .imp-unit { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.85rem; color:var(--muted); }
+  #impov .imp-unit select { font-family:inherit; font-size:.9rem; padding:6px 10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--line); }
+  .srow .warn { color:#e8a04a; }
 </style>
 </head>
 <body>
@@ -453,7 +463,7 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
 </div>
 
 <div class="dock">
-  <div class="bk"><button id="btnScan" class="scan" type="button">📷 سكان ورقة الجرد</button><button id="btnImp" class="imp" type="button">↻ تحديث ملف الإكسل (Actual)</button><button id="btnBk" type="button">↕ نسخة احتياطية</button></div>
+  <div class="bk"><button id="btnScan" class="scan" type="button">📷 سكان ورقة الجرد</button><button id="btnImport" class="imp2" type="button">📥 استيراد أرقام</button><button id="btnImp" class="imp" type="button">↻ تحديث ملف الإكسل (Actual)</button><button id="btnBk" type="button">↕ نسخة احتياطية</button></div>
   <div class="in">
     <button class="xls" id="btnXls" type="button">⬇ استخراج Excel</button>
     <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
@@ -504,6 +514,15 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
 </div></div>
 <input type="file" id="scanFileCam" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="scanFileGal" accept="image/*" style="display:none">
+<div id="impov"><div class="sheet">
+  <h3><span id="impTitle">📥 استيراد أرقام الجرد</span> <button class="x" id="impClose" type="button">×</button></h3>
+  <div class="scan-hint" id="impHint"></div>
+  <textarea id="impText" rows="9"></textarea>
+  <div class="imp-unit"><span id="impUnitLbl">الوحدة في الورقة:</span>
+    <select id="impUnit"><option value="kg" selected>كجم</option><option value="g">جم</option></select>
+  </div>
+  <button class="go" id="impGo" type="button">👀 معاينة الأرقام</button>
+</div></div>
 <div id="printarea"></div>
 <div id="stickerarea"></div>
 
@@ -1954,7 +1973,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     scanUnmatched: ['سطور اتقرت بس ماتعرفتش على خامة ({n})', 'Lines read but not matched to a material ({n})'],
     scanOw: ['هيستبدل: قائم {g} / فارغ {t}', 'Replaces: gross {g} / tare {t}'],
     scanApplied: ['اتسجّلت {n} خامة من السكان ✓', 'Applied {n} materials from the scan ✓'],
-    scanUndoMsg: ['تسجيل {n} خامة من السكان', 'Applied {n} materials from the scan']
+    scanUndoMsg: ['تسجيل {n} خامة من السكان', 'Applied {n} materials from the scan'],
+    impBtn: ['📥 استيراد أرقام', '📥 Import numbers'],
+    impTitle: ['📥 استيراد أرقام الجرد', '📥 Import inventory numbers'],
+    impHint: ['الصق الأرقام هنا، سطر لكل خامة: الكود وبعده القائم والفارغ والصافي. خامة ليها صافي بس؟ اكتب الكود والصافي بس. مثال: AF1001 27.8 18 9.8 — مفيش حاجة بتتسجّل غير بعد المعاينة والاعتماد.', 'Paste the numbers here, one material per line: code then gross, tare and net. A material with only a net? Write the code and the net only. Example: AF1001 27.8 18 9.8 — nothing is saved until you review and apply.'],
+    impPh: ['AF1001 27.8 18 9.8\nAF1002 142.4 19 123.4\nS1007 3.4', 'AF1001 27.8 18 9.8\nAF1002 142.4 19 123.4\nS1007 3.4'],
+    impUnitLbl: ['الوحدة في الورقة:', 'Sheet unit:'],
+    impGo: ['👀 معاينة الأرقام', '👀 Preview numbers'],
+    impColNet: ['صافي', 'Net'],
+    impNetWarn: ['⚠ الصافي في الورقة {n} والمحسوب {c}', '⚠ Sheet net is {n} but computed {c}'],
+    impReviewHint: ['راجع الأرقام قبل الاعتماد: القيم محوّلة للجرام. صحّح أي رقم من الكيبورد، وشيل الصح من أي سطر مش عايزه.', 'Review the numbers before applying: values are converted to grams. Fix any number from the keyboard, and uncheck any row you do not want.'],
+    impApplied: ['اتسجّلت {n} خامة من الاستيراد ✓', 'Applied {n} materials from the import ✓'],
+    impUndoMsg: ['تسجيل {n} خامة من الاستيراد', 'Applied {n} materials from the import'],
+    impEmpty: ['الصق الأرقام الأول.', 'Paste the numbers first.'],
+    impNone: ['ولا سطر اتعرف على خامة من القائمة. اتأكد من الصيغة: الكود وبعده الأرقام في سطر واحد.', 'No line matched a material from the list. Check the format: code then numbers on one line.']
   };
   function lang() { return state.lang === 'ar' ? 'ar' : 'en'; }
   function t(k, v) {
@@ -1975,6 +2007,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     ['btnImp', 'updateExcel'], ['btnBk', 'backup'], ['btnXls', 'exportXls'], ['btnPdf', 'imgA4'], ['btnStk', 'stickers'],
     ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
     ['scanMore', 'scanMore'], ['scanReset', 'scanReset'], ['scanReviewHint', 'scanReviewHint'],
+    ['btnImport', 'impBtn'], ['impTitle', 'impTitle'], ['impHint', 'impHint'], ['impUnitLbl', 'impUnitLbl'], ['impGo', 'impGo'], ['impText', 'impPh', 'ph'],
     ['dockHint', 'dockHint'], ['undoBtn', 'undo'], ['addTitle', 'addTitle'], ['tabOneT', 'tabOne'], ['tabManyT', 'tabMany'],
     ['unitOptLbl', 'unitOpt'], ['uNone', 'unitNone'], ['uG', 'unitG'], ['uKG', 'unitKG'], ['addBtn', 'add'], ['bulkLbl', 'bulkHint'], ['bulkBtn', 'addAll'],
     ['stkTitle', 'stkTitle'], ['stkSizeLbl', 'stkSize'], ['stkCustomLbl', 'stkCustomSize'], ['stkMatsLbl', 'stkMatsCopies'],
@@ -3321,7 +3354,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
   /* ===== scan an inventory sheet (OCR) ===== */
   var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-  var scan = { rows: {}, order: [], unmatched: [], workerP: null };
+  var scan = { rows: {}, order: [], unmatched: [], workerP: null, fromImport: false };
 
   function scanShow(step) {
     document.getElementById('scanStart').style.display = step === 'start' ? '' : 'none';
@@ -3335,16 +3368,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   }
   function scanClose() { document.getElementById('scanov').style.display = 'none'; }
   function scanReset() {
-    scan.rows = {}; scan.order = []; scan.unmatched = [];
+    scan.rows = {}; scan.order = []; scan.unmatched = []; scan.fromImport = false;
+    document.getElementById('scanTitle').textContent = t('scanTitle');
+    document.getElementById('scanReviewHint').textContent = t('scanReviewHint');
     scanShow('start');
   }
-  document.getElementById('btnScan').addEventListener('click', scanOpen);
+  document.getElementById('btnScan').addEventListener('click', function () {
+    scan.fromImport = false;
+    document.getElementById('scanTitle').textContent = t('scanTitle');
+    document.getElementById('scanReviewHint').textContent = t('scanReviewHint');
+    scanOpen();
+  });
   document.getElementById('scanClose').addEventListener('click', scanClose);
   document.getElementById('scanov').addEventListener('click', function (ev) { if (ev.target.id === 'scanov') scanClose(); });
   document.getElementById('scanTake').addEventListener('click', function () { document.getElementById('scanFileCam').click(); });
   document.getElementById('scanPick').addEventListener('click', function () { document.getElementById('scanFileGal').click(); });
   document.getElementById('scanMore').addEventListener('click', function () { document.getElementById('scanFileCam').click(); });
-  document.getElementById('scanReset').addEventListener('click', scanReset);
+  document.getElementById('scanReset').addEventListener('click', function () {
+    if (scan.fromImport) { scanReset(); scanClose(); impOpen(); }
+    else scanReset();
+  });
   document.getElementById('scanFileCam').addEventListener('change', scanOnFile);
   document.getElementById('scanFileGal').addEventListener('change', scanOnFile);
 
@@ -3686,7 +3729,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
   function scanApplyCount() {
     var n = 0;
-    scan.order.forEach(function (k) { var r = scan.rows[k]; if (r.on && ((r.gross || '') !== '' || (r.tare || '') !== '')) n++; });
+    scan.order.forEach(function (k) {
+      var r = scan.rows[k];
+      if (!r.on) return;
+      if (r.netOnly) { if ((r.net || '') !== '') n++; }
+      else if ((r.gross || '') !== '' || (r.tare || '') !== '') n++;
+    });
     var b = document.getElementById('scanApply');
     b.textContent = t('scanApply', { n: n });
     b.disabled = n === 0;
@@ -3695,19 +3743,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var box = document.getElementById('scanRows');
     box.innerHTML = scan.order.map(function (k) {
       var r = scan.rows[k];
+      var w = r.sheetN ? impNetWarn(r) : '';
       return '<div class="srow' + (r.on ? '' : ' off') + '" data-k="' + escH(k) + '">' +
         '<input type="checkbox" class="sck" data-k="' + escH(k) + '"' + (r.on ? ' checked' : '') + '>' +
         (r.crop ? '<img class="lc" src="' + r.crop + '" alt="">' : '') +
         '<div class="inf"><div class="nm2">' + escH(r.name) + '</div>' +
         (r.code ? '<div class="cd2">' + escH(r.code) + '</div>' : '') +
         (r.ow ? '<div class="ow">' + escH(r.ow) + '</div>' : '') +
+        (r.sheetN ? '<div class="ow warn" data-warn="' + escH(k) + '"' + (w ? '' : ' style="display:none"') + '>' + escH(w) + '</div>' : '') +
         '</div>' +
-        '<div class="nums"><span><span class="nl">' + t('scanColGross') + '</span><input type="number" inputmode="decimal" step="any" data-k="' + escH(k) + '" data-f="gross" value="' + escH(r.gross || '') + '"></span>' +
-        '<span><span class="nl">' + t('scanColTare') + '</span><input type="number" inputmode="decimal" step="any" data-k="' + escH(k) + '" data-f="tare" value="' + escH(r.tare || '') + '"></span></div>' +
+        (r.netOnly
+          ? '<div class="nums"><span><span class="nl">' + t('impColNet') + '</span><input type="number" inputmode="decimal" step="any" data-k="' + escH(k) + '" data-f="net" value="' + escH(r.net || '') + '"></span></div>'
+          : '<div class="nums"><span><span class="nl">' + t('scanColGross') + '</span><input type="number" inputmode="decimal" step="any" data-k="' + escH(k) + '" data-f="gross" value="' + escH(r.gross || '') + '"></span>' +
+            '<span><span class="nl">' + t('scanColTare') + '</span><input type="number" inputmode="decimal" step="any" data-k="' + escH(k) + '" data-f="tare" value="' + escH(r.tare || '') + '"></span></div>') +
         '</div>';
     }).join('');
     if (!scan.order.length) toast(t('scanNone'), 4500);
     scanApplyCount();
+    document.getElementById('scanMore').style.display = scan.fromImport ? 'none' : '';
     var ub = document.getElementById('scanUnmatchedBox');
     if (scan.unmatched.length) {
       ub.style.display = '';
@@ -3721,6 +3774,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     var inp = ev.target.closest('input[data-f]'); if (!inp) return;
     var r = scan.rows[inp.getAttribute('data-k')]; if (!r) return;
     r[inp.getAttribute('data-f')] = inp.value.trim();
+    var wEl = inp.closest('.srow').querySelector('[data-warn]');
+    if (wEl) { var w2 = impNetWarn(r); wEl.textContent = w2; wEl.style.display = w2 ? '' : 'none'; }
     scanApplyCount();
   });
   document.getElementById('scanRows').addEventListener('change', function (ev) {
@@ -3739,8 +3794,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     scan.order.forEach(function (k) {
       var r = scan.rows[k];
       if (!r.on) return;
-      var g = String(r.gross || '').trim(), tr = String(r.tare || '').trim();
-      if (!g && !tr) return;
+      var g, tr;
+      if (r.netOnly) {
+        g = String(r.net || '').trim(); tr = '0';
+        if (!g) return;
+      } else {
+        g = String(r.gross || '').trim(); tr = String(r.tare || '').trim();
+        if (!g && !tr) return;
+      }
       var cur = entryOf(k);
       prev.push({ k: k, e: cur ? { gross: cur.gross, tare: cur.tare, unit: cur.unit } : null });
       var e = cur || { gross: '', tare: '', unit: 'جم' };
@@ -3748,14 +3809,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       state.entries[k] = e; n++;
     });
     if (!n) return;
+    var fromImp = !!scan.fromImport;
     save(); render(); scanClose();
-    showUndo(t('scanUndoMsg', { n: n }), function () {
+    showUndo(t(fromImp ? 'impUndoMsg' : 'scanUndoMsg', { n: n }), function () {
       prev.forEach(function (p) {
         if (p.e === null) delete state.entries[p.k]; else state.entries[p.k] = p.e;
       });
       save(); render(); toast(t('restored'));
     });
-    toast(t('scanApplied', { n: n }), 3000);
+    toast(t(fromImp ? 'impApplied' : 'scanApplied', { n: n }), 3000);
     scanReset();
   });
 
@@ -3784,6 +3846,108 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       toast(window.Tesseract ? t('scanFail') : t('scanNoReader'), 4000);
     });
   }
+
+  /* ===== import pasted inventory numbers ===== */
+  // Paste text (one row per line: code G T N, or code N for net-only rows),
+  // then review in the same screen the scan uses. Nothing saves before اعتماد.
+  function impOpen() { document.getElementById('impov').style.display = 'flex'; }
+  function impClose() { document.getElementById('impov').style.display = 'none'; }
+  document.getElementById('btnImport').addEventListener('click', impOpen);
+  document.getElementById('impClose').addEventListener('click', impClose);
+  document.getElementById('impov').addEventListener('click', function (ev) { if (ev.target.id === 'impov') impClose(); });
+
+  // warn when the sheet's net disagrees with gross - tare (over 100 g)
+  function impNetWarn(r) {
+    if (!r.sheetN) return '';
+    var g = parseFloat(r.gross), tr = parseFloat(r.tare), nv = parseFloat(r.sheetN);
+    if (isNaN(g) || isNaN(tr) || isNaN(nv)) return '';
+    var c = Math.round((g - tr) * 100) / 100;
+    if (Math.abs(c - nv) <= 100) return '';
+    return t('impNetWarn', { n: fmt(nv), c: fmt(c) });
+  }
+
+  function impParse(text, factor) {
+    var codeIdx = {}, nameIdx = {};
+    allMaterials().forEach(function (m) {
+      if (m.c) codeIdx[String(m.c).toUpperCase()] = m.key;
+      var nn = normName(m.n);
+      if (nn) nameIdx[nn] = m.key;
+    });
+    function matchCode(tok) {
+      var d = normDigits(tok).replace(/[^0-9]/g, '');
+      if (/^\d{4,7}$/.test(d) && codeIdx[d]) return codeIdx[d];
+      var an = normDigits(tok).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (an && codeIdx[an]) return codeIdx[an];
+      var nn = normName(tok);
+      if (nn && nameIdx[nn]) return nameIdx[nn];
+      var hits = {};
+      if (/^[A-Z0-9]{4,8}$/.test(an) && /[A-Z]/.test(an)) {
+        Object.keys(codeIdx).forEach(function (cd) { if (editDist(an, cd) <= 1) hits['c:' + cd] = codeIdx[cd]; });
+      }
+      if (nn && nn.length >= 4) Object.keys(nameIdx).forEach(function (nm) { if (editDist(nn, nm) <= 1) hits['n:' + nm] = nameIdx[nm]; });
+      var ks = Object.keys(hits);
+      if (ks.length === 1) return hits[ks[0]];
+      return null;
+    }
+    var found = [], unmatched = [];
+    text.split(/\r?\n/).forEach(function (line) {
+      var raw = line.trim();
+      if (!raw) return;
+      var ln = raw.replace(/[،;]/g, ' ').replace(/,\s+/g, ' ').replace(/\//g, ' ');
+      var toks = ln.split(/\s+/).filter(Boolean);
+      if (toks.length < 2) { unmatched.push(raw); return; }
+      var key = matchCode(toks[0]);
+      if (!key) { unmatched.push(raw); return; }
+      var nums = [];
+      for (var i = 1; i < toks.length; i++) {
+        var tk = toks[i];
+        if (/^[-–—*xX]$/.test(tk)) continue;
+        var v = numTok(tk);
+        if (v === null) { unmatched.push(raw); return; }
+        nums.push(v);
+      }
+      var rd = function (x) { return Math.round(x * factor * 100) / 100; };
+      if (nums.length === 1) found.push({ key: key, net: String(rd(nums[0])) });
+      else if (nums.length === 3 && nums[0] === 0 && nums[1] === 0) found.push({ key: key, net: String(rd(nums[2])) });
+      else if (nums.length === 3) found.push({ key: key, gross: String(rd(nums[0])), tare: String(rd(nums[1])), sheetN: String(rd(nums[2])) });
+      else if (nums.length === 2) found.push({ key: key, gross: String(rd(nums[0])), tare: String(rd(nums[1])), sheetN: '' });
+      else unmatched.push(raw);
+    });
+    return { found: found, unmatched: unmatched };
+  }
+
+  function impToReview(res) {
+    var mats = {};
+    allMaterials().forEach(function (m) { mats[m.key] = m; });
+    scan.rows = {}; scan.order = []; scan.unmatched = res.unmatched.slice(0, 80);
+    res.found.forEach(function (f) {
+      var m = mats[f.key];
+      if (!m || scan.rows[f.key]) return;
+      var r = { key: f.key, name: m.n, code: m.c || '', gross: f.gross || '', tare: f.tare || '', net: f.net || '', netOnly: !!f.net, sheetN: f.sheetN || '', crop: null, on: true, ow: '' };
+      var e = entryOf(f.key);
+      var pg = r.netOnly ? r.net : r.gross, pt = r.netOnly ? '0' : r.tare;
+      r.ow = (e && (String(e.gross) !== String(pg) || String(e.tare) !== String(pt)))
+        ? t('scanOw', { g: e.gross || '—', t: e.tare || '—' }) : '';
+      scan.rows[f.key] = r;
+      scan.order.push(f.key);
+    });
+  }
+
+  document.getElementById('impGo').addEventListener('click', function () {
+    var txt = document.getElementById('impText').value;
+    if (!txt.trim()) { toast(t('impEmpty'), 2500); return; }
+    var factor = document.getElementById('impUnit').value === 'kg' ? 1000 : 1;
+    var res = impParse(txt, factor);
+    impToReview(res);
+    if (!scan.order.length) { toast(t('impNone'), 4000); return; }
+    scan.fromImport = true;
+    impClose();
+    document.getElementById('scanTitle').textContent = t('impTitle');
+    document.getElementById('scanReviewHint').textContent = t('impReviewHint');
+    document.getElementById('scanov').style.display = 'flex';
+    scanShow('review');
+    scanRenderReview();
+  });
 
   // Test hook: ?scantest=1 draws a synthetic printed sheet and runs the scan pipeline on it (visual verification only)
   if (/[?&]scantest=1/.test(location.search)) {
@@ -3838,4 +4002,4 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 })();
 </script>
 </body>
-               </html>
+  </html>
