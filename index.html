@@ -3553,7 +3553,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   function scanParse(lines, canvas) {
     var codeIdx = {}, nameIdx = {};
     allMaterials().forEach(function (m) {
-      if (m.c) codeIdx[String(m.c)] = m.key;
+      if (m.c) codeIdx[String(m.c).toUpperCase()] = m.key;
       var nn = normName(m.n);
       if (nn) nameIdx[nn] = m.key;
     });
@@ -3563,22 +3563,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       if (!toks.length) return;
       function digitsOnly(tok) { return normDigits(tok).replace(/[^0-9]/g, ''); }
       function pureNum(tok) { return /^[\d.,٫]+$/.test(normDigits(tok).trim()); }
+      // sheet codes are alphanumeric (AF1001, S1007, VF1018); normalize OCR noise for matching
+      function codeNorm(tok) {
+        return normDigits(tok).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      }
       var key = null, codeToks = [], i;
       for (i = 0; i < toks.length; i++) {
         var d = digitsOnly(toks[i]);
         if (/^\d{4,7}$/.test(d) && codeIdx[d]) { key = codeIdx[d]; codeToks = [i]; break; }
+        var an = codeNorm(toks[i]);
+        if (/^[A-Z0-9]{4,8}$/.test(an) && /[A-Z]/.test(an) && codeIdx[an]) { key = codeIdx[an]; codeToks = [i]; break; }
         if (i + 1 < toks.length) {
           var dd = d + digitsOnly(toks[i + 1]);
           if (d && /^\d{4,7}$/.test(dd) && codeIdx[dd]) { key = codeIdx[dd]; codeToks = [i, i + 1]; break; }
+          var aa = an + codeNorm(toks[i + 1]);
+          if (/^[A-Z0-9]{4,8}$/.test(aa) && /[A-Z]/.test(aa) && codeIdx[aa]) { key = codeIdx[aa]; codeToks = [i, i + 1]; break; }
         }
       }
       if (!key) {
         var hits = {};
         toks.forEach(function (tok, ti) {
+          var cands = [];
           var d2 = digitsOnly(tok);
-          if (!/^\d{5,7}$/.test(d2)) return;
-          Object.keys(codeIdx).forEach(function (cd) {
-            if (editDist(d2, cd) <= 1) { if (!hits[cd]) hits[cd] = []; hits[cd].push(ti); }
+          if (/^\d{5,7}$/.test(d2)) cands.push(d2);
+          var an2 = codeNorm(tok);
+          if (/^[A-Z0-9]{4,8}$/.test(an2) && /[A-Z]/.test(an2)) cands.push(an2);
+          cands.forEach(function (cv) {
+            Object.keys(codeIdx).forEach(function (cd) {
+              if (editDist(cv, cd) <= 1) { if (!hits[cd]) hits[cd] = []; if (hits[cd].indexOf(ti) < 0) hits[cd].push(ti); }
+            });
           });
         });
         var ks = Object.keys(hits);
@@ -3821,4 +3834,4 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 })();
 </script>
 </body>
-  </html>
+               </html>
