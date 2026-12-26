@@ -428,6 +428,19 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     background: linear-gradient(160deg, #12313d, #0d222b); color: #7fd4c1;
     border: 1px solid #2e8b74; border-radius: 10px;
   }
+  .dock .bk button.mrg {
+    padding: 10px 8px; font-size: .78rem; font-weight: 800;
+    background: linear-gradient(160deg, #2f2551, #1d1733); color: #c3aaff;
+    border: 1px solid #7a5cc4; border-radius: 10px;
+  }
+  /* merge preview */
+  #ov .mgo { display:block; width:100%; margin:10px 0 8px; padding:14px; border:none; border-radius:12px;
+    background:var(--gold); color:#20160a; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer; }
+  #ov .mrow td { font-size:12.5px; }
+  #ov .mrow td.nm { text-align:right; white-space:normal; line-height:1.6; }
+  #ov .mrow td .cd { color:#93a0c2; font-size:11.5px; }
+  #ov .mrow td .rm { color:#8b96b4; font-size:11px; }
+  #ov .mtot { font-size:12.5px; color:#a9b8d8; margin:6px 0 10px; line-height:1.8; }
   #impov textarea { width:100%; min-height:160px; padding:12px; margin-bottom:10px; font-size:.95rem; font-family:inherit; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; outline:none; resize:vertical; direction:ltr; text-align:left; }
   #impov .imp-unit { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.85rem; color:var(--muted); }
   #impov .imp-unit select { font-family:inherit; font-size:.9rem; padding:6px 10px; border-radius:8px; background:var(--bg); color:var(--text); border:1px solid var(--line); }
@@ -475,6 +488,7 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
     <button class="stk" id="btnStk" type="button">🏷 استيكرات</button>
   </div>
+  <div class="bk"><button id="btnMerge" class="mrg" type="button">⇄ دمج الصفوف المتكررة</button></div>
   <div class="dockhint" id="dockHint">البيانات بتتحفظ على جهازك تلقائيًا</div>
 </div>
 
@@ -2030,7 +2044,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     gemCleared: ['اتمسح المفتاح — هيشتغل القارئ الداخلي', 'Key cleared — the built-in reader will be used'],
     gemReading: ['القراءة الذكية بتقرا الورقة…', 'Smart reading is reading the sheet…'],
     gemBadKey: ['المفتاح مش شغال. اتأكد إنه متنسخ صح من AI Studio.', 'The key is not working. Make sure it was copied correctly from AI Studio.'],
-    gemFail: ['القراءة الذكية فشلت (نت أو حصة). جرّب تاني، أو امسح المفتاح عشان يرجع القارئ الداخلي.', 'Smart reading failed (network or quota). Try again, or clear the key to use the built-in reader.']
+    gemFail: ['القراءة الذكية فشلت (نت أو حصة). جرّب تاني، أو امسح المفتاح عشان يرجع القارئ الداخلي.', 'Smart reading failed (network or quota). Try again, or clear the key to use the built-in reader.'],
+    mergeBtn: ['⇄ دمج الصفوف المتكررة', '⇄ Merge duplicate rows'],
+    mergeNone: ['مفيش صفوف متكررة — كل كود ظاهر مرة واحدة', 'No duplicate rows — every code appears once'],
+    mergeHint: ['الصفوف دي هتتدمج في صف واحد لكل كود: الاسم والكود بيفضلوا زي ما هما، والأرقام (قائم وفارغ) بتتجمع. مفيش حاجة بتتغير قبل ما تدوس دمج، وبعد الدمج فيه زرار تراجع.', 'These rows will merge into one row per code: the name and code stay as they are, and the numbers (gross and tare) are added up. Nothing changes until you tap Merge, and after merging there is an Undo button.'],
+    mergeSummary: ['{rows} صف هيتحوّلوا لـ {groups} — هيتشال {removed} صف', '{rows} rows will become {groups} — {removed} rows removed'],
+    mergeColRows: ['صفوف', 'Rows'],
+    mergeColRemoved: ['هيتشال', 'Removed'],
+    mergeApply: ['دمج ({n})', 'Merge ({n})'],
+    mergeDone: ['اتدمجوا {rows} صف في {groups} ✓', 'Merged {rows} rows into {groups} ✓'],
+    mergeUndoMsg: ['دمج المتكرر ({rows} صف)', 'Merged duplicates ({rows} rows)']
   };
   function lang() { return state.lang === 'ar' ? 'ar' : 'en'; }
   function t(k, v) {
@@ -2049,7 +2072,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     ['h1', 'h1', 'html'], ['tagline', 'tagline'], ['stCountLbl', 'statEntered'], ['stTotalLbl', 'statTotal'], ['stAllLbl', 'statAll'],
     ['openAdd', 'addNew'], ['chipAll', 'chipAll'], ['chipEntered', 'chipEntered'],
     ['btnImp', 'updateExcel'], ['btnBk', 'backup'], ['btnXls', 'exportXls'], ['btnPdf', 'imgA4'], ['btnStk', 'stickers'],
-    ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
+    ['btnMerge', 'mergeBtn'], ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
     ['scanMore', 'scanMore'], ['scanReset', 'scanReset'], ['scanReviewHint', 'scanReviewHint'],
     ['btnImport', 'impBtn'], ['impTitle', 'impTitle'], ['impHint', 'impHint'], ['impUnitLbl', 'impUnitLbl'], ['impGo', 'impGo'], ['impText', 'impPh', 'ph'],
     ['gemKeyLbl', 'gemKeyLbl'], ['gemSave', 'gemSave'], ['gemHint', 'gemHint'],
@@ -2301,7 +2324,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   function showUndo(msg, fn) {
     undoFn = fn;
     document.getElementById('undoMsg').textContent = msg;
-    var b = document.getElementById('undoBar'); b.style.display = 'flex';
+    var b = document.getElementById('undoBar');
+    // sit just above the dock, whatever height its buttons take on this screen
+    var dk = document.querySelector('.dock');
+    if (dk) b.style.bottom = (dk.offsetHeight + 12) + 'px';
+    b.style.display = 'flex';
     clearTimeout(undoT); undoT = setTimeout(function () { b.style.display = 'none'; undoFn = null; }, 9000);
   }
   document.getElementById('undoBtn').addEventListener('click', function () {
@@ -4162,6 +4189,143 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
       }).catch(function (e) { window.__scanDebug = { err: String(e && e.message || e) }; toast(t('scanFail'), 3000); });
     }, 400);
   }
+
+  /* ===== دمج الصفوف المتكررة =====
+     Rows that carry the same item code (or the same code written as the name,
+     like "AF1001" / " AF 1001 ") are one material. Merge keeps the first row of
+     each group, adds up the quantity fields, and hides the rest the same way the
+     delete button does, so a single Undo brings everything back. */
+  function mNorm(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\u0640/g, '')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function mSquish(v) { return mNorm(v).replace(/\s+/g, ''); }
+  function mAliases(m) {
+    var out = [], n = mNorm(m.n), q = mSquish(m.n), c = mSquish(m.c);
+    if (n) out.push('n|' + n);
+    if (q && /^[a-z]{0,4}\d[\w\-\/.]*$/.test(q)) out.push('k|' + q);
+    if (c) out.push('k|' + c);
+    return out;
+  }
+  function mergeGroups() {
+    var mats = allMaterials();
+    var par = mats.map(function (_, i) { return i; });
+    function find(i) { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; }
+    function uni(a, b) { a = find(a); b = find(b); if (a !== b) par[b] = a; }
+    var first = {};
+    mats.forEach(function (m, i) {
+      mAliases(m).forEach(function (al) {
+        if (first[al] === undefined) first[al] = i; else uni(first[al], i);
+      });
+    });
+    var byRoot = {}, order = [];
+    mats.forEach(function (m, i) {
+      var r = find(i);
+      if (!byRoot[r]) { byRoot[r] = []; order.push(r); }
+      byRoot[r].push(m);
+    });
+    return order.map(function (r) { return byRoot[r]; }).filter(function (g) { return g.length > 1; });
+  }
+  // gross and tare are the quantity fields; a row's unit may be g or kg
+  function mergeTotals(group) {
+    var g = 0, t = 0, hasG = false, hasT = false;
+    group.forEach(function (m) {
+      var e = entryOf(m.key); if (!e) return;
+      var f = (e.unit || 'كجم') === 'جم' ? 0.001 : 1;
+      var gv = parseFloat(e.gross), tv = parseFloat(e.tare);
+      if (!isNaN(gv)) { g += gv * f; hasG = true; }
+      if (!isNaN(tv)) { t += tv * f; hasT = true; }
+    });
+    return { g: g, t: t, hasG: hasG, hasT: hasT };
+  }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  function mergePreview() {
+    var groups = mergeGroups();
+    if (!groups.length) { toast(t('mergeNone'), 3000); return; }
+    var rows = 0, removed = 0;
+    var body = groups.map(function (g) {
+      rows += g.length; removed += g.length - 1;
+      var keep = g[0], tot = mergeTotals(g);
+      var cur = entryOf(keep.key);
+      var unit = (cur && cur.unit) || 'كجم';
+      var f = unit === 'جم' ? 0.001 : 1;
+      var gv = tot.hasG ? fmt(r3(tot.g / f)) : '—';
+      var tv = tot.hasT ? fmt(r3(tot.t / f)) : '—';
+      var nv = (tot.hasG || tot.hasT) ? fmt(r3((tot.hasG ? tot.g : 0) - (tot.hasT ? tot.t : 0))) : '—';
+      var rmLines = g.slice(1).map(function (m) {
+        return escH(m.n) + (m.c ? ' <span class="cd">(' + escH(m.c) + ')</span>' : '');
+      });
+      return '<tr class="mrow"><td class="nm"><b>' + escH(keep.n) + '</b>' +
+        (keep.c ? '<br><span class="cd">' + escH(keep.c) + '</span>' : '') +
+        (rmLines.length ? '<br><span class="rm">' + t('mergeColRemoved') + '</span>' +
+          rmLines.map(function (l) { return '<br><span class="rm">' + l + '</span>'; }).join('') : '') +
+        '</td><td>' + g.length + '</td>' +
+        '<td>' + gv + '</td><td>' + tv + '</td>' +
+        '<td><b>' + nv + '</b>' + (nv === '—' ? '' : ' ' + escH(unitL(unit))) + '</td></tr>';
+    }).join('');
+    var tbl = document.createElement('div'); tbl.className = 'scroll';
+    tbl.innerHTML = '<table><tr><th>' + t('colMat') + '</th><th>' + t('mergeColRows') +
+      '</th><th>' + t('labGross') + '</th><th>' + t('labTare') + '</th><th>' + t('labNet') +
+      '</th></tr>' + body + '</table>';
+    var sum = document.createElement('div'); sum.className = 'mtot';
+    sum.textContent = t('mergeSummary', { rows: rows, groups: groups.length, removed: removed });
+    var go = document.createElement('button'); go.className = 'mgo'; go.type = 'button';
+    go.textContent = t('mergeApply', { n: removed });
+    go.onclick = function () { mergeApply(groups); };
+    showOv(t('mergeHint'), [sum, tbl, go]);
+  }
+  function mergeApply(groups) {
+    // only the rows this merge touches are recorded, so Undo restores them and
+    // leaves any other number typed in the meantime alone
+    var recs = [];
+    function snapKey(key) {
+      var cm = /^custom:(\d+)$/.exec(key);
+      recs.push({
+        key: key, has: state.entries[key] !== undefined, entry: state.entries[key],
+        del: !!state.deleted[key], ci: cm ? +cm[1] : -1,
+        hadX: cm ? !!state.custom[+cm[1]].x : false
+      });
+    }
+    var rows = 0, gone = {};
+    groups.forEach(function (g) {
+      var keep = g[0], tot = mergeTotals(g), cur = entryOf(keep.key);
+      var unit = (cur && cur.unit) || 'كجم';
+      var f = unit === 'جم' ? 0.001 : 1;
+      rows += g.length;
+      snapKey(keep.key);
+      g.slice(1).forEach(function (m) { snapKey(m.key); });
+      if (tot.hasG || tot.hasT) {
+        state.entries[keep.key] = {
+          gross: tot.hasG ? String(r3(tot.g / f)) : (cur && cur.gross !== undefined ? cur.gross : ''),
+          tare: tot.hasT ? String(r3(tot.t / f)) : (cur && cur.tare !== undefined ? cur.tare : ''),
+          unit: unit
+        };
+      }
+      g.slice(1).forEach(function (m) {
+        delete state.entries[m.key];
+        setDeleted(m.key, true);
+        gone[m.key] = 1;
+      });
+    });
+    if (gone[openKey]) openKey = null;
+    if (gone[delKey]) delKey = null;
+    save(); render();
+    document.getElementById('ov').style.display = 'none';
+    showUndo(t('mergeUndoMsg', { rows: rows }), function () {
+      recs.forEach(function (r) {
+        if (r.has) state.entries[r.key] = r.entry; else delete state.entries[r.key];
+        if (r.ci >= 0) { if (r.hadX) state.custom[r.ci].x = 1; else delete state.custom[r.ci].x; }
+        else if (r.del) state.deleted[r.key] = 1;
+        else delete state.deleted[r.key];
+      });
+      save(); render(); toast(t('restored'));
+    });
+    toast(t('mergeDone', { rows: rows, groups: groups.length }), 3000);
+  }
+  document.getElementById('btnMerge').addEventListener('click', mergePreview);
 
   applyTheme();
   applyLang();
