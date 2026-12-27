@@ -433,6 +433,14 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     background: linear-gradient(160deg, #2f2551, #1d1733); color: #c3aaff;
     border: 1px solid #7a5cc4; border-radius: 10px;
   }
+  .dock .bk button.mrg2 {
+    padding: 10px 8px; font-size: .78rem; font-weight: 800; line-height: 1.35;
+    background: linear-gradient(160deg, #3a2f12, #241d0c); color: #f5cd7a;
+    border: 1px solid #e8b84a; border-radius: 10px;
+  }
+  #ov .xmfile { font-size: 12px; color: #8fa0c4; line-height: 1.8; margin: 6px 0 4px; }
+  #ov .xmwarn { font-size: 12px; color: #e8a04a; line-height: 1.8; margin: 6px 0 8px; }
+  #ov .xmwarn b { color: #f5cd7a; }
   /* merge preview */
   #ov .mgo { display:block; width:100%; margin:10px 0 8px; padding:14px; border:none; border-radius:12px;
     background:var(--gold); color:#20160a; font-weight:800; font-size:15px; font-family:inherit; cursor:pointer; }
@@ -488,7 +496,7 @@ try{var __s=JSON.parse(localStorage.getItem('gard.data.v1')||'{}');var __l=__s.l
     <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
     <button class="stk" id="btnStk" type="button">🏷 استيكرات</button>
   </div>
-  <div class="bk"><button id="btnMerge" class="mrg" type="button">⇄ دمج الصفوف المتكررة</button></div>
+  <div class="bk"><button id="btnMerge" class="mrg" type="button">⇄ دمج الصفوف المتكررة</button><button id="btnMergeFiles" class="mrg2" type="button">⇄ دمج ملفات إكسل</button></div>
   <div class="dockhint" id="dockHint">البيانات بتتحفظ على جهازك تلقائيًا</div>
 </div>
 
@@ -1363,20 +1371,8 @@ length_base[28] = 258;
     var xml = dec(sheet.data);
     var rows = parseSheet(xml);
 
-    var cols = { code: 1, name: 2, sap: 3, actual: 4, diff: 5 };
-    var hdr = null, i, r;
-    for (i = 0; i < rows.length && i < 40; i++) {
-      r = rows[i];
-      var map = {}, hasActual = false, hasSap = false;
-      r.cells.forEach(function (c) { map[c.idx] = norm(cellVal(c, shared)); });
-      Object.keys(map).forEach(function (k) {
-        var v = map[k], n = +k;
-        if (v === 'actual' || v === 'الفعلي' || v === 'الكمية الفعلية' || v === 'الكمية' || v === 'الكميه' || /^actual\b/.test(v) || v.indexOf('الفعلي') === 0) { cols.actual = n; hasActual = true; }
-        else if (v === 'sap' || /^sap\b/.test(v) || /\bon sap\b/.test(v)) { cols.sap = n; hasSap = true; }
-        else if (v === 'difference' || v === 'diff' || v === 'الفرق' || /^diff/.test(v)) { cols.diff = n; }
-      });
-      if (hasActual) { hdr = r; if (!hasSap) cols.sap = Math.max(1, cols.actual - 1); break; }
-    }
+    var hs = hdrScan(rows, shared);
+    var hdr = hs.hdr, cols = hs.cols;
     if (!hdr) cols.actual = cols.diff > 1 ? cols.diff - 1 : 4;
     var firstData = hdr && hdr.num ? hdr.num + 1 : 2;
 
@@ -1773,11 +1769,306 @@ length_base[28] = 258;
     return new Uint8Array(out);
   }
 
+  /* ================= دمج ملفات إكسل: صف واحد لكل كود =================
+     Merges the same material code across one or more inventory sheets into one
+     row per code. The first file is the template: its sheet XML is kept and
+     only the data rows are replaced, so the title row, the date/shift row, the
+     header, the signature block, the cell styles, the column widths and the
+     merged cells all survive. */
+  function xesc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  }
+  function mCode(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\u0640/g, '')
+      .replace(/[\s\u00A0\u200B\u200E\u200F]+/g, '')
+      .toLowerCase();
+  }
+  function xText(row, idx, shared) {
+    var c = idx ? cellAt(row, idx) : null;
+    return c ? cellVal(c, shared).trim() : '';
+  }
+  function xNum(row, idx, shared) {
+    var c = idx ? cellAt(row, idx) : null;
+    return c ? toNum(cellVal(c, shared)) : null;
+  }
+  function xIsNum(c) { return !!c && (c.t === null || c.t === 'n'); }
+  function xStyle(c) { var m = c ? /\ss="\d+"/.exec(c.attrs) : null; return m ? m[0] : ''; }
+
+  /* header row + the three quantity columns: the same matcher the Actual update uses */
+  function hdrScan(rows, shared) {
+    var cols = { code: 1, name: 2, sap: 3, actual: 4, diff: 5 };
+    var hdr = null, got = { sap: false, actual: false, diff: false };
+    for (var i = 0; i < rows.length && i < 40; i++) {
+      var r = rows[i], map = {}, hasActual = false, hasSap = false;
+      r.cells.forEach(function (c) { map[c.idx] = norm(cellVal(c, shared)); });
+      Object.keys(map).forEach(function (k) {
+        var v = map[k], n = +k;
+        if (v === 'actual' || v === 'الفعلي' || v === 'الكمية الفعلية' || v === 'الكمية' || v === 'الكميه' || /^actual\b/.test(v) || v.indexOf('الفعلي') === 0) { cols.actual = n; hasActual = true; got.actual = true; }
+        else if (v === 'sap' || /^sap\b/.test(v) || /\bon sap\b/.test(v)) { cols.sap = n; hasSap = true; got.sap = true; }
+        else if (v === 'difference' || v === 'diff' || v === 'الفرق' || /^diff/.test(v)) { cols.diff = n; got.diff = true; }
+      });
+      if (hasActual) { hdr = r; if (!hasSap) cols.sap = Math.max(1, cols.actual - 1); break; }
+    }
+    return { hdr: hdr, cols: cols, got: got };
+  }
+
+  /* which column holds the code and which holds the description */
+  function hdrCols(hdrRow, shared, cols) {
+    var txt = {}, code = null, name = null;
+    hdrRow.cells.forEach(function (c) { txt[c.idx] = norm(cellVal(c, shared)); });
+    Object.keys(txt).forEach(function (k) {
+      var v = txt[k], n = +k;
+      if (n === cols.sap || n === cols.actual || n === cols.diff) return;
+      if (/description|desc\b|الوصف|وصف|البيان|اسم المادة|اسم الخامة/.test(v)) { if (name === null) name = n; }
+      else if (/code|كود|الكود/.test(v)) { if (code === null) code = n; }
+    });
+    if (code === null && cols.sap > 1) code = cols.sap - 2;
+    if (name === null && cols.sap > 2) name = cols.sap - 1;
+    if (name === code || name === null) name = null;
+    if (code === null || code < 1) code = 1;
+    return { code: code, name: name };
+  }
+
+  /* a totals line or a signature line is not a material row, even if it carries numbers */
+  function xStop(txt) {
+    return /^(total|grand\s*total|sub\s*total|sum|prepared|reviewed|checked|approved|qa|ims|signature|المجموع|الاجمالي|الإجمالي|إجمالي|اجمالي|مجموع|الفرق الكلي|توقيع|اسم|مراجع|معتمد)/i.test(String(txt || '').trim());
+  }
+  function rowRec(row, cols, cc, shared) {
+    var code = xText(row, cc.code, shared);
+    var name = cc.name ? xText(row, cc.name, shared) : '';
+    var sap = xNum(row, cols.sap, shared), actual = xNum(row, cols.actual, shared);
+    var anyText = false;
+    row.cells.forEach(function (c) { if (cellVal(c, shared).trim()) anyText = true; });
+    var isData = !xStop(code) && !xStop(name) &&
+                 ((!!code && (/[0-9]/.test(code) || sap !== null || actual !== null)) ||
+                  (!code && !!name && (sap !== null || actual !== null)));
+    return { row: row, code: code, name: name, sap: sap, actual: actual, anyText: anyText, isData: isData };
+  }
+
+  /* read one workbook: the sheet that carries the inventory header */
+  function readBook(bytes, name) {
+    var zip = readZip(bytes);
+    var shared = parseShared(findEntry(zip, 'xl/sharedStrings.xml'));
+    var paths = sheetPaths(zip), best = null;
+    for (var i = 0; i < paths.length; i++) {
+      var ent = findEntry(zip, paths[i]);
+      if (!ent) continue;
+      var xml = dec(ent.data), rows = parseSheet(xml), j;
+      for (j = 0; j < rows.length; j++) if (rows[j].num === null) rows[j].num = j + 1;
+      var hs = hdrScan(rows, shared);
+      if (!hs.hdr || !hs.got.sap || !hs.got.actual || !hs.got.diff) continue;
+      var cc = hdrCols(hs.hdr, shared, hs.cols);
+      var hIdx = rows.indexOf(hs.hdr), recs = [], lastPos = -1;
+      for (j = hIdx + 1; j < rows.length; j++) {
+        var rec = rowRec(rows[j], hs.cols, cc, shared);
+        recs.push(rec);
+        if (rec.isData) lastPos = j;
+      }
+      if (lastPos < 0) continue;
+      var data = [], notes = 0, blanks = 0;
+      for (j = 0; j < recs.length && (hIdx + 1 + j) <= lastPos; j++) {
+        if (recs[j].isData) data.push(recs[j]);
+        else if (recs[j].anyText) notes++;
+        else blanks++;
+      }
+      if (!data.length) continue;
+      var used = {}, extra = {};
+      used[cc.code] = 1;
+      if (cc.name) used[cc.name] = 1;
+      used[hs.cols.sap] = 1; used[hs.cols.actual] = 1; used[hs.cols.diff] = 1;
+      data.forEach(function (d) {
+        d.row.cells.forEach(function (c) {
+          if (!used[c.idx] && cellVal(c, shared).trim() !== '') extra[c.idx] = 1;
+        });
+      });
+      var extraCols = Object.keys(extra).map(function (n) { return colName(+n); }).sort().join(', ');
+      var cand = {
+        name: name, zip: zip, sheetPath: paths[i], xml: xml, rows: rows,
+        hdr: hs.hdr, cols: hs.cols, cc: cc, data: data,
+        footer: rows.slice(lastPos + 1),
+        firstDataNum: data[0].row.num, lastDataNum: rows[lastPos].num,
+        srcRow: data[0].row, notes: notes, blanks: blanks, shared: shared, extraCols: extraCols
+      };
+      if (!best || cand.data.length > best.data.length) best = cand;
+    }
+    return best;
+  }
+
+  /* plan: read every file, group the rows by code */
+  function mergePlan(files) {
+    var books = [], errs = [];
+    files.forEach(function (f) {
+      try {
+        var fmt = detect(f.bytes, f.name);
+        if (fmt !== 'xlsx' && fmt !== 'xlsm') throw new Error('notxlsx');
+        var bk = readBook(f.bytes, f.name);
+        if (!bk) throw new Error('nohead');
+        books.push(bk);
+      } catch (e) { errs.push({ name: f.name, err: String(e && e.message || e) }); }
+    });
+    if (!books.length) return { ok: false, errs: errs };
+    var tpl = books[0], order = [], by = {}, rowsIn = 0, noCode = 0, emptyQty = 0;
+    books.forEach(function (bk) {
+      bk.data.forEach(function (d) {
+        rowsIn++;
+        var k = mCode(d.code), g;
+        if (!k) { noCode++; k = '\u0000' + order.length; }
+        g = by[k];
+        if (!g) {
+          g = by[k] = { code: d.code, name: d.name, sap: 0, actual: 0, hasSap: false, hasActual: false,
+                        n: 0, files: [], rows: [] };
+          order.push(k);
+        }
+        g.n++;
+        g.rows.push({ file: bk.name, code: d.code, name: d.name, sap: d.sap, actual: d.actual });
+        if (g.files.indexOf(bk.name) < 0) g.files.push(bk.name);
+        if (!g.code && d.code) g.code = d.code;
+        if (!g.name && d.name) g.name = d.name;
+        if (d.sap === null) emptyQty++;
+        else { g.sap += d.sap; g.hasSap = true; }
+        if (d.actual === null) emptyQty++;
+        else { g.actual += d.actual; g.hasActual = true; }
+      });
+    });
+    var groups = order.map(function (k) {
+      var g = by[k];
+      g.sap = g.hasSap ? round6(g.sap) : null;
+      g.actual = g.hasActual ? round6(g.actual) : null;
+      g.diff = (g.hasSap && g.hasActual) ? round6(g.actual - g.sap) : null;
+      return g;
+    });
+    var footerFormulas = false, totalRow = false;
+    tpl.footer.forEach(function (r) {
+      if (/<f\b/.test(r.inner)) footerFormulas = true;
+      var stop = false, num = false;
+      r.cells.forEach(function (c) {
+        var v = cellVal(c, tpl.shared);
+        if (xStop(v)) stop = true;
+        if (toNum(v) !== null && v !== '') num = true;
+      });
+      if (stop && num) totalRow = true;
+    });
+    return {
+      ok: true, errs: errs, tpl: tpl, books: books, groups: groups, rowsIn: rowsIn,
+      removed: rowsIn - groups.length, noCode: noCode, emptyQty: emptyQty,
+      footerFormulas: footerFormulas, totalRow: totalRow, notes: tpl.notes, extraCols: tpl.extraCols,
+      dups: groups.filter(function (g) { return g.n > 1; }).length
+    };
+  }
+
+  function shiftRowXml(txt, d) {
+    return txt
+      .replace(/(<row\b[^>]*?)\sr="(\d+)"/, function (m, a, r) { return a + ' r="' + (+r + d) + '"'; })
+      .replace(/(<c\b[^>]*?)\sr="([A-Z]+)(\d+)"/g, function (m, a, c, r) { return a + ' r="' + c + (+r + d) + '"'; });
+  }
+  function shiftMerges(xml, afterNum, d) {
+    return xml.replace(/<mergeCell\b([^>]*?)ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g, function (m, a, c1, r1, c2, r2) {
+      var s = +r1, e = +r2;
+      if (s > afterNum) s += d;
+      if (e > afterNum) e += d;
+      return '<mergeCell' + a + 'ref="' + c1 + s + ':' + c2 + e + '"';
+    });
+  }
+  function dropCalcChain(entries) {
+    var has = false;
+    entries.forEach(function (e) { if (e.name === 'xl/calcChain.xml') has = true; });
+    if (!has) return entries;
+    return entries.filter(function (e) { return e.name !== 'xl/calcChain.xml'; }).map(function (e) {
+      if (e.name === '[Content_Types].xml') {
+        return { name: e.name, data: enc(dec(e.data).replace(/<Override\b[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/, '')) };
+      }
+      if (e.name === 'xl/_rels/workbook.xml.rels') {
+        return { name: e.name, data: enc(dec(e.data).replace(/<Relationship\b[^>]*Target="calcChain\.xml"[^>]*\/>/, '')) };
+      }
+      return e;
+    });
+  }
+
+  /* build the merged workbook: the template sheet with its data rows replaced */
+  function mergeBuild(p) {
+    var tpl = p.tpl, xml = tpl.xml, rows = tpl.rows, gs = p.groups, cols = tpl.cols, cc = tpl.cc;
+    var first = tpl.firstDataNum, last = tpl.lastDataNum, M = gs.length;
+    var delta = (first + M - 1) - last;
+    var src = tpl.srcRow, st = {};
+    src.cells.forEach(function (c) { st[c.idx] = xStyle(c); });
+    var numCode = xIsNum(cellAt(src, cc.code));
+
+    var so = /<sheetData\b[^>]*>/.exec(xml), sc = xml.lastIndexOf('</sheetData>');
+    if (!so || sc < 0) throw new Error('nosheet');
+    var pre = xml.slice(0, so.index + so[0].length), post = xml.slice(sc), parts = [];
+
+    function cellOf(num, idx, kind, val) {
+      var ref = colName(idx) + num, s = st[idx] || '';
+      if (kind === 'code' && val && numCode && /^\d{1,15}$/.test(val) && val.charAt(0) !== '0') {
+        return { idx: idx, x: '<c r="' + ref + '"' + s + '><v>' + val + '</v></c>' };
+      }
+      if (kind === 'num') {
+        if (val === null || val === undefined) return { idx: idx, x: '<c r="' + ref + '"' + s + '/>' };
+        return { idx: idx, x: '<c r="' + ref + '"' + s + '><v>' + numStr(val) + '</v></c>' };
+      }
+      if (!val) return { idx: idx, x: '<c r="' + ref + '"' + s + '/>' };
+      return { idx: idx, x: '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' + xesc(val) + '</t></is></c>' };
+    }
+
+    rows.forEach(function (r) { if (r.num < first) parts.push(xml.slice(r.start, r.end)); });
+
+    for (var k = 0; k < M; k++) {
+      var g = gs[k], num = first + k, cells = [];
+      cells.push(cellOf(num, cc.code, 'code', g.code));
+      if (cc.name) cells.push(cellOf(num, cc.name, 'text', g.name));
+      cells.push(cellOf(num, cols.sap, 'num', g.sap));
+      cells.push(cellOf(num, cols.actual, 'num', g.actual));
+      cells.push(cellOf(num, cols.diff, 'num', g.diff));
+      cells.sort(function (a, b) { return a.idx - b.idx; });
+      var open = src.attrs.replace(/\sr="\d+"/, '').replace(/\sspans="[^"]*"/, '');
+      parts.push('<row r="' + num + '"' + open + '>' + cells.map(function (c) { return c.x; }).join('') + '</row>');
+    }
+    rows.forEach(function (r) {
+      if (r.num > last) parts.push(delta ? shiftRowXml(xml.slice(r.start, r.end), delta) : xml.slice(r.start, r.end));
+    });
+
+    var out = pre + parts.join('') + post;
+    if (delta) out = shiftMerges(out, last, delta);
+
+    var maxRow = 0;
+    rows.forEach(function (r) {
+      var n = r.num < first ? r.num : (r.num > last ? r.num + delta : first + M - 1);
+      if (n > maxRow) maxRow = n;
+    });
+    out = out.replace(/<dimension ref="([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?"\s*\/>/, function (m, c1, r1, c2, r2) {
+      return '<dimension ref="' + c1 + r1 + ':' + (c2 || c1) + maxRow + '"/>';
+    });
+
+    var entries = tpl.zip.map(function (e) {
+      return e.name === tpl.sheetPath ? { name: e.name, data: enc(out) } : e;
+    });
+    entries = dropCalcChain(entries);
+    entries = entries.map(function (e) {
+      if (e.name !== 'xl/workbook.xml') return e;
+      var s = dec(e.data);
+      if (/<calcPr\b[^>]*\/>/.test(s)) {
+        s = s.replace(/<calcPr\b[^>]*\/>/, function (m) {
+          return /fullCalcOnLoad=/.test(m) ? m : m.replace(/\s*\/>$/, ' fullCalcOnLoad="1"/>');
+        });
+      } else if (!/<calcPr\b/.test(s)) {
+        s = s.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>');
+      }
+      return { name: e.name, data: enc(s) };
+    });
+    return writeZip(entries);
+  }
+
   return {
     plan: plan, changes: changes, apply: apply,
     detect: detect, decodeText: decodeText, encodeText: encodeText, sniffDelim: sniffDelim,
     planMatrix: planMatrix, planCSV: planCSV, applyCSV: applyCSV,
     planSheet: planSheet, applySheet: applySheet,
+    hdrScan: hdrScan, mergePlan: mergePlan, mergeBuild: mergeBuild,
     _readZip: readZip, _writeZip: writeZip
   };
 })();
@@ -2053,7 +2344,43 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     mergeColRemoved: ['هيتشال', 'Removed'],
     mergeApply: ['دمج ({n})', 'Merge ({n})'],
     mergeDone: ['اتدمجوا {rows} صف في {groups} ✓', 'Merged {rows} rows into {groups} ✓'],
-    mergeUndoMsg: ['دمج المتكرر ({rows} صف)', 'Merged duplicates ({rows} rows)']
+    mergeUndoMsg: ['دمج المتكرر ({rows} صف)', 'Merged duplicates ({rows} rows)'],
+    mergeFilesBtn: ['⇄ دمج ملفات إكسل', '⇄ Merge Excel files'],
+    xmTitle: ['⇄ دمج ملفات إكسل', '⇄ Merge Excel files'],
+    xmHint: ['اختار ملف إكسل أو أكتر من جهازك. البرنامج بيدمج الصفوف اللي ليها نفس كود المادة في صف واحد: بيجمع الكمية على SAP والكمية الفعلية، وبيعيد حساب الفرق (الفعلي ناقص SAP). الملف الناتج بياخد شكل أول ملف — العنوان والتاريخ والشفت والهيدر والتوقيعات بتفضل زي ما هي. الملف بيتنزّل على جهازك، ومفيش حاجة بتتبعت لأي مكان.', 'Pick one or more Excel files from your device. Rows with the same material code merge into one row: the SAP and Actual quantities are added up, and Difference is recomputed (Actual minus SAP). The result takes the shape of the first file — title, date/shift, header and signatures stay as they are. The file downloads to your device; nothing is uploaded anywhere.'],
+    xmPick: ['اختار ملفات الإكسل', 'Choose the Excel files'],
+    xmReading: ['… بنقرا الملفات', '… Reading the files'],
+    xmNoHead: ['مفيش صف هيدر فيه SAP و Actual والفرق. اتأكد إن الملف بنفس شكل ورقة الجرد (Material SAP Code / Actual Quantity / Difference).', 'No header row with SAP, Actual and Difference was found. Make sure the file has the inventory sheet shape (Material SAP Code / Actual Quantity / Difference).'],
+    xmNotXlsx: ['الملف ده مش xlsx. افتحه في Excel واحفظه بصيغة xlsx وجرّب تاني.', 'This file is not xlsx. Save it from Excel as xlsx and try again.'],
+    xmBadFile: ['مش عارف أفتح الملف ده. لو محمي بكلمة سر أو مفتوح في Excel، اقفله وجرّب تاني.', "Can't open this file. If it is password-protected or open in Excel, close it and try again."],
+    xmFiles: ['الملفات: ', 'Files: '],
+    xmTemplate: ['الشكل من: ', 'Layout from: '],
+    xmRowsIn: ['صفوف بيانات: ', 'Data rows: '],
+    xmCodes: ['أكواد مختلفة: ', 'Distinct codes: '],
+    xmRemoved: ['صفوف هتتشال: ', 'Rows removed: '],
+    xmDupGroups: ['أكواد مكررة: ', 'Repeated codes: '],
+    xmColCode: ['الكود', 'Code'],
+    xmColName: ['الوصف', 'Description'],
+    xmColRows: ['صفوف', 'Rows'],
+    xmColSap: ['SAP', 'SAP'],
+    xmColAct: ['الفعلي', 'Actual'],
+    xmColDiff: ['الفرق', 'Difference'],
+    xmSingles: ['{n} كود ظهر مرة واحدة — بيتنقل زي ما هو', '{n} codes appear once — carried over as they are'],
+    xmWarnNotes: ['صفوف نص جوّه منطقة البيانات اتشالت: {n}', 'Text rows inside the data area were dropped: {n}'],
+    xmWarnEmpty: ['خلايا كمية فاضية: {n} — اتحسبت صفر', 'Empty quantity cells: {n} — counted as zero'],
+    xmWarnNoCode: ['صفوف من غير كود: {n} — كل صف بيتنقل لوحده', 'Rows without a code: {n} — each carried over on its own'],
+    xmWarnFooter: ['فيه معادلات في الصفوف اللي تحت البيانات — الأرقام فيها مش هتتحدث لوحدها.', 'The rows below the data contain formulas — their numbers will not update on their own.'],
+    xmWarnTotal: ['فيه صف مجموع (Total) في الملف — بيتنقل زي ما هو، مش بيتحسب من جديد.', 'The file has a totals row — it is carried over as it is, not recalculated.'],
+    xmWarnCols: ['فيه أعمدة تانية في الملف ({c}) — بياناتها مش بتتنقل للملف المدموج.', 'The file has other columns ({c}) — their data is not carried into the merged file.'],
+    xmFidelity: ['الملف الناتج بيحفظ العنوان، التاريخ والشفت، الهيدر، التوقيعات، الألوان والحدود وعرض الأعمدة. اللي بيتغير بس صفوف البيانات، وكل صف بياخد تنسيق أول صف بيانات، وعمود الفرق بيتكتب رقم محسوب مش معادلة.', 'The result keeps the title, date/shift, header, signatures, colours, borders and column widths. Only the data rows change, and Difference is written as a computed number, not a formula.'],
+    xmDl: ['⬇ نزّل الملف المدموج', '⬇ Download the merged file'],
+    xmDone: ['الملف المدموج جاهز ✓', 'Merged file ready ✓'],
+    xmErr: ['حصلت مشكلة في بناء الملف المدموج', 'There was a problem building the merged file'],
+    xmSuffix: [' - مدموج', ' - merged'],
+    xmNoDup: ['مفيش أكواد متكررة — الصفوف هتتنقل زي ما هي', 'No repeated codes — the rows carry over as they are'],
+    xmErrFile: ['الملف ده اتخطى: ', 'Skipped file: '],
+    xmAllFailed: ['مفيش ولا ملف اتقرا. اتأكد إن الملفات xlsx وبنفس شكل ورقة الجرد.', 'None of the files could be read. Make sure they are xlsx and have the inventory sheet shape.'],
+    xmPickAgain: ['جرّب ملفات تانية', 'Try other files']
   };
   function lang() { return state.lang === 'ar' ? 'ar' : 'en'; }
   function t(k, v) {
@@ -2072,7 +2399,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     ['h1', 'h1', 'html'], ['tagline', 'tagline'], ['stCountLbl', 'statEntered'], ['stTotalLbl', 'statTotal'], ['stAllLbl', 'statAll'],
     ['openAdd', 'addNew'], ['chipAll', 'chipAll'], ['chipEntered', 'chipEntered'],
     ['btnImp', 'updateExcel'], ['btnBk', 'backup'], ['btnXls', 'exportXls'], ['btnPdf', 'imgA4'], ['btnStk', 'stickers'],
-    ['btnMerge', 'mergeBtn'], ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
+    ['btnMerge', 'mergeBtn'], ['btnMergeFiles', 'mergeFilesBtn'], ['btnScan', 'scanBtn'], ['scanTitle', 'scanTitle'], ['scanHint', 'scanHint'], ['scanTake', 'scanTake'], ['scanPick', 'scanPick'],
     ['scanMore', 'scanMore'], ['scanReset', 'scanReset'], ['scanReviewHint', 'scanReviewHint'],
     ['btnImport', 'impBtn'], ['impTitle', 'impTitle'], ['impHint', 'impHint'], ['impUnitLbl', 'impUnitLbl'], ['impGo', 'impGo'], ['impText', 'impPh', 'ph'],
     ['gemKeyLbl', 'gemKeyLbl'], ['gemSave', 'gemSave'], ['gemHint', 'gemHint'],
@@ -4325,6 +4652,168 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     });
     toast(t('mergeDone', { rows: rows, groups: groups.length }), 3000);
   }
+  /* ===== دمج ملفات إكسل: ملف أو أكتر ← ملف واحد بأكواد مدموجة ===== */
+  var xmf = { plan: null };
+  function xfmt(v) {
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    return String(Math.round(v * 10000) / 10000);
+  }
+  function xnum(v) { return '<span dir="ltr">' + xfmt(v) + '</span>'; }
+
+  function xmReason(code) {
+    if (code === 'nohead') return t('xmNoHead');
+    if (code === 'notxlsx') return t('xmNotXlsx');
+    if (code === 'read') return t('cantReadDevice');
+    return t('xmBadFile');
+  }
+
+  function xmOpen() {
+    var pick = document.createElement('button');
+    pick.className = 'dl'; pick.type = 'button'; pick.textContent = t('xmPick');
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.multiple = true;
+    inp.accept = '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12';
+    inp.style.display = 'none';
+    pick.onclick = function () { inp.click(); };
+    inp.onchange = function () {
+      var fs = Array.prototype.slice.call(inp.files || []);
+      if (fs.length) xmRead(fs);
+    };
+    showOv(t('xmHint'), [pick, inp]);
+  }
+
+  function xmRead(files) {
+    showOv(t('xmReading'), []);
+    var out = [], i = 0;
+    (function next() {
+      if (i >= files.length) { xmShow(out); return; }
+      var f = files[i++], r = new FileReader();
+      r.onerror = function () { out.push({ name: f.name, bytes: null }); next(); };
+      r.onload = function () { out.push({ name: f.name, bytes: new Uint8Array(r.result) }); next(); };
+      r.readAsArrayBuffer(f);
+    })();
+  }
+
+  function xmShow(list) {
+    var good = [], errs = [];
+    list.forEach(function (f) {
+      if (!f.bytes || !f.bytes.length) errs.push({ name: f.name, err: 'read' });
+      else good.push(f);
+    });
+    var plan = null;
+    try { plan = good.length ? XLUpd.mergePlan(good) : { ok: false, errs: [] }; }
+    catch (e) { plan = { ok: false, errs: [] }; }
+    (plan.errs || []).forEach(function (e) { errs.push(e); });
+    if (!plan.ok) {
+      var box = document.createElement('div'); box.className = 'small';
+      box.textContent = t('xmAllFailed');
+      var again = document.createElement('button');
+      again.className = 'dl'; again.type = 'button'; again.textContent = t('xmPickAgain');
+      again.onclick = xmOpen;
+      showOv(t('xmNoHead'), [box, again]);
+      return;
+    }
+    xmf.plan = plan;
+
+    var nodes = [];
+    if (errs.length) {
+      var eb = document.createElement('div'); eb.className = 'xmwarn';
+      eb.innerHTML = errs.map(function (e) {
+        return escH(t('xmErrFile')) + '<b>' + escH(e.name) + '</b> — ' + escH(xmReason(e.err));
+      }).join('<br>');
+      nodes.push(eb);
+    }
+
+    var dups = plan.groups.filter(function (g) { return g.n > 1; });
+    var sum = document.createElement('div'); sum.className = 'small';
+    sum.innerHTML =
+      t('xmTemplate') + '<b>' + escH(plan.tpl.name) + '</b><br>' +
+      t('xmFiles') + plan.books.length + ' — ' + escH(plan.books.map(function (b) { return b.name; }).join(' + ')) + '<br>' +
+      t('xmRowsIn') + plan.rowsIn + '<br>' +
+      t('xmCodes') + plan.groups.length + '<br>' +
+      t('xmDupGroups') + dups.length + '<br>' +
+      t('xmRemoved') + '<b>' + plan.removed + '</b>';
+    nodes.push(sum);
+
+    if (dups.length) {
+      var wrap = document.createElement('div'); wrap.className = 'scroll';
+      wrap.innerHTML = '<table><thead><tr><th>' + t('xmColCode') + '</th><th>' + t('xmColName') +
+        '</th><th>' + t('xmColRows') + '</th><th>' + t('xmColSap') + '</th><th>' + t('xmColAct') +
+        '</th><th>' + t('xmColDiff') + '</th></tr></thead><tbody>' +
+        dups.map(function (g) {
+          return '<tr><td><span dir="ltr">' + escH(g.code || '—') + '</span></td><td class="nm">' + escH(g.name || '—') +
+            '</td><td>' + g.n + '</td><td>' + (g.hasSap ? xnum(g.sap) : '—') +
+            '</td><td>' + (g.hasActual ? xnum(g.actual) : '—') + '</td><td><b>' +
+            (g.diff === null ? '—' : xnum(g.diff)) + '</b></td></tr>';
+        }).join('') + '</tbody></table>';
+      nodes.push(wrap);
+      var single = plan.groups.length - dups.length;
+      if (single > 0) {
+        var sg = document.createElement('div'); sg.className = 'mtot';
+        sg.textContent = t('xmSingles', { n: single });
+        nodes.push(sg);
+      }
+    } else {
+      var nd = document.createElement('div'); nd.className = 'mtot';
+      nd.textContent = t('xmNoDup');
+      nodes.push(nd);
+    }
+
+    var warns = [];
+    if (plan.notes) warns.push(t('xmWarnNotes', { n: plan.notes }));
+    if (plan.emptyQty) warns.push(t('xmWarnEmpty', { n: plan.emptyQty }));
+    if (plan.noCode) warns.push(t('xmWarnNoCode', { n: plan.noCode }));
+    if (plan.footerFormulas) warns.push(t('xmWarnFooter'));
+    if (plan.totalRow) warns.push(t('xmWarnTotal'));
+    if (plan.extraCols) warns.push(t('xmWarnCols', { c: plan.extraCols }));
+    if (warns.length) {
+      var wb = document.createElement('div'); wb.className = 'xmwarn';
+      wb.innerHTML = warns.map(escH).join('<br>');
+      nodes.push(wb);
+    }
+
+    var dl = document.createElement('button');
+    dl.className = 'dl'; dl.type = 'button'; dl.textContent = t('xmDl');
+    dl.onclick = xmDownload;
+    nodes.push(dl);
+
+    var fid = document.createElement('div'); fid.className = 'xmfile';
+    fid.textContent = t('xmFidelity');
+    nodes.push(fid);
+
+    showOv(t('xmTitle'), nodes);
+  }
+
+  function xmDownload() {
+    var p = xmf.plan;
+    if (!p) return;
+    var bytes;
+    try { bytes = XLUpd.mergeBuild(p); } catch (e) { toast(t('xmErr'), 3000); return; }
+    var xlsm = /\.xlsm$/i.test(p.tpl.name || '');
+    var ext = xlsm ? 'xlsm' : 'xlsx';
+    var mime = xlsm ? 'application/vnd.ms-excel.sheet.macroEnabled.12' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    var blob = new Blob([bytes], { type: mime });
+    var fname = baseName(p.tpl.name) + t('xmSuffix') + '.' + ext;
+    var file = null;
+    try { file = new File([blob], fname, { type: mime }); } catch (e) {}
+    function fallback() {
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = fname; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      document.getElementById('ov').appendChild(linkNode(blob, fname, t('dlFile')));
+      toast(t('xmDone'), 2500);
+    }
+    if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).then(function () {
+        toast(t('xmDone'), 2500);
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { toast(t('shareCancelled'), 2000); return; }
+        fallback();
+      });
+    } else fallback();
+  }
+  document.getElementById('btnMergeFiles').addEventListener('click', xmOpen);
+
   document.getElementById('btnMerge').addEventListener('click', mergePreview);
 
   applyTheme();
