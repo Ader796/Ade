@@ -1817,6 +1817,28 @@ length_base[28] = 258;
     return { hdr: hdr, cols: cols, got: got };
   }
 
+  /* the other shape he works with: Material | Material Description | TOTAL */
+  function isQtyHdr(v) {
+    return /^total\b/.test(v) || /^(tot|qty|quantity)\b/.test(v) ||
+           /^(الاجمالي|الإجمالي|اجمالي|إجمالي|المجموع|مجموع|الكمية الاجمالية|الكمية الإجمالية)$/.test(v);
+  }
+  function hdrScanTotal(rows, shared) {
+    for (var i = 0; i < rows.length && i < 40; i++) {
+      var r = rows[i], qty = null, code = null, name = null;
+      r.cells.forEach(function (c) {
+        var v = norm(cellVal(c, shared)), n = c.idx;
+        if (!v) return;
+        if (qty === null && isQtyHdr(v)) { qty = n; return; }
+        if (name === null && /description|desc\b|الوصف|وصف|البيان|اسم المادة|اسم الخامة/.test(v)) { name = n; return; }
+        if (code === null && (/code|كود|رقم المادة/.test(v) || /^material(\s*(code|no|number))?$/.test(v) || /^(المادة|مادة)$/.test(v))) { code = n; }
+      });
+      if (qty !== null && code !== null && qty !== code) {
+        return { hdr: r, cols: { code: code, name: name, qty: qty } };
+      }
+    }
+    return null;
+  }
+
   /* which column holds the code and which holds the description */
   function hdrCols(hdrRow, shared, cols) {
     var txt = {}, code = null, name = null;
@@ -1850,6 +1872,19 @@ length_base[28] = 258;
     return { row: row, code: code, name: name, sap: sap, actual: actual, anyText: anyText, isData: isData };
   }
 
+  /* the same row test for the Material | Description | TOTAL shape */
+  function rowRecTotal(row, cols, shared) {
+    var code = xText(row, cols.code, shared);
+    var name = cols.name ? xText(row, cols.name, shared) : '';
+    var qty = xNum(row, cols.qty, shared);
+    var anyText = false;
+    row.cells.forEach(function (c) { if (cellVal(c, shared).trim()) anyText = true; });
+    var isData = !xStop(code) && !xStop(name) &&
+                 ((!!code && (/[0-9]/.test(code) || qty !== null)) ||
+                  (!code && !!name && qty !== null));
+    return { row: row, code: code, name: name, qty: qty, anyText: anyText, isData: isData };
+  }
+
   /* read one workbook: the sheet that carries the inventory header */
   function readBook(bytes, name) {
     var zip = readZip(bytes);
@@ -1860,12 +1895,20 @@ length_base[28] = 258;
       if (!ent) continue;
       var xml = dec(ent.data), rows = parseSheet(xml), j;
       for (j = 0; j < rows.length; j++) if (rows[j].num === null) rows[j].num = j + 1;
-      var hs = hdrScan(rows, shared);
-      if (!hs.hdr || !hs.got.sap || !hs.got.actual || !hs.got.diff) continue;
-      var cc = hdrCols(hs.hdr, shared, hs.cols);
-      var hIdx = rows.indexOf(hs.hdr), recs = [], lastPos = -1;
+      /* shape 1: SAP / Actual / Difference — the matcher and the numbers as before */
+      var hs = hdrScan(rows, shared), mode = 'sap', cc = null, cols = null, hdrRow = null;
+      if (hs.hdr && hs.got.sap && hs.got.actual && hs.got.diff) {
+        hdrRow = hs.hdr; cols = hs.cols; cc = hdrCols(hs.hdr, shared, hs.cols);
+      } else {
+        /* shape 2: Material | Material Description | TOTAL */
+        var ht = hdrScanTotal(rows, shared);
+        if (!ht) continue;
+        mode = 'total'; hdrRow = ht.hdr; cols = ht.cols;
+        cc = { code: ht.cols.code, name: ht.cols.name };
+      }
+      var hIdx = rows.indexOf(hdrRow), recs = [], lastPos = -1;
       for (j = hIdx + 1; j < rows.length; j++) {
-        var rec = rowRec(rows[j], hs.cols, cc, shared);
+        var rec = mode === 'total' ? rowRecTotal(rows[j], cols, shared) : rowRec(rows[j], cols, cc, shared);
         recs.push(rec);
         if (rec.isData) lastPos = j;
       }
@@ -1880,7 +1923,8 @@ length_base[28] = 258;
       var used = {}, extra = {};
       used[cc.code] = 1;
       if (cc.name) used[cc.name] = 1;
-      used[hs.cols.sap] = 1; used[hs.cols.actual] = 1; used[hs.cols.diff] = 1;
+      if (mode === 'total') { used[cols.qty] = 1; }
+      else { used[cols.sap] = 1; used[cols.actual] = 1; used[cols.diff] = 1; }
       data.forEach(function (d) {
         d.row.cells.forEach(function (c) {
           if (!used[c.idx] && cellVal(c, shared).trim() !== '') extra[c.idx] = 1;
@@ -1888,8 +1932,8 @@ length_base[28] = 258;
       });
       var extraCols = Object.keys(extra).map(function (n) { return colName(+n); }).sort().join(', ');
       var cand = {
-        name: name, zip: zip, sheetPath: paths[i], xml: xml, rows: rows,
-        hdr: hs.hdr, cols: hs.cols, cc: cc, data: data,
+        name: name, zip: zip, sheetPath: paths[i], xml: xml, rows: rows, mode: mode,
+        hdr: hdrRow, cols: cols, cc: cc, data: data,
         footer: rows.slice(lastPos + 1),
         firstDataNum: data[0].row.num, lastDataNum: rows[lastPos].num,
         srcRow: data[0].row, notes: notes, blanks: blanks, shared: shared, extraCols: extraCols
@@ -1912,6 +1956,12 @@ length_base[28] = 258;
       } catch (e) { errs.push({ name: f.name, err: String(e && e.message || e) }); }
     });
     if (!books.length) return { ok: false, errs: errs };
+    /* every file must be the same shape as the template, otherwise the columns do not line up */
+    var mode = books[0].mode, kept = [];
+    books.forEach(function (bk) {
+      if (bk.mode === mode) kept.push(bk); else errs.push({ name: bk.name, err: 'mixed' });
+    });
+    books = kept;
     var tpl = books[0], order = [], by = {}, rowsIn = 0, noCode = 0, emptyQty = 0;
     books.forEach(function (bk) {
       bk.data.forEach(function (d) {
@@ -1921,25 +1971,36 @@ length_base[28] = 258;
         g = by[k];
         if (!g) {
           g = by[k] = { code: d.code, name: d.name, sap: 0, actual: 0, hasSap: false, hasActual: false,
+                        total: 0, hasTotal: false,
                         n: 0, files: [], rows: [] };
           order.push(k);
         }
         g.n++;
-        g.rows.push({ file: bk.name, code: d.code, name: d.name, sap: d.sap, actual: d.actual });
+        g.rows.push({ file: bk.name, code: d.code, name: d.name, sap: d.sap, actual: d.actual, qty: d.qty });
         if (g.files.indexOf(bk.name) < 0) g.files.push(bk.name);
         if (!g.code && d.code) g.code = d.code;
         if (!g.name && d.name) g.name = d.name;
-        if (d.sap === null) emptyQty++;
-        else { g.sap += d.sap; g.hasSap = true; }
-        if (d.actual === null) emptyQty++;
-        else { g.actual += d.actual; g.hasActual = true; }
+        if (mode === 'total') {
+          if (d.qty === null) emptyQty++;
+          else { g.total += d.qty; g.hasTotal = true; }
+        } else {
+          if (d.sap === null) emptyQty++;
+          else { g.sap += d.sap; g.hasSap = true; }
+          if (d.actual === null) emptyQty++;
+          else { g.actual += d.actual; g.hasActual = true; }
+        }
       });
     });
     var groups = order.map(function (k) {
       var g = by[k];
-      g.sap = g.hasSap ? round6(g.sap) : null;
-      g.actual = g.hasActual ? round6(g.actual) : null;
-      g.diff = (g.hasSap && g.hasActual) ? round6(g.actual - g.sap) : null;
+      if (mode === 'total') {
+        g.total = g.hasTotal ? round6(g.total) : null;
+        g.sap = null; g.actual = null; g.diff = null;
+      } else {
+        g.sap = g.hasSap ? round6(g.sap) : null;
+        g.actual = g.hasActual ? round6(g.actual) : null;
+        g.diff = (g.hasSap && g.hasActual) ? round6(g.actual - g.sap) : null;
+      }
       return g;
     });
     var footerFormulas = false, totalRow = false;
@@ -1953,9 +2014,18 @@ length_base[28] = 258;
       });
       if (stop && num) totalRow = true;
     });
+    /* numbers left under the data (a hand-typed totals row) are carried over as they are */
+    var footerNums = 0;
+    if (mode === 'total') {
+      tpl.footer.forEach(function (r) {
+        var num = false;
+        r.cells.forEach(function (c) { var v = cellVal(c, tpl.shared); if (v !== '' && toNum(v) !== null) num = true; });
+        if (num) footerNums++;
+      });
+    }
     return {
-      ok: true, errs: errs, tpl: tpl, books: books, groups: groups, rowsIn: rowsIn,
-      removed: rowsIn - groups.length, noCode: noCode, emptyQty: emptyQty,
+      ok: true, errs: errs, tpl: tpl, books: books, groups: groups, rowsIn: rowsIn, mode: mode,
+      removed: rowsIn - groups.length, noCode: noCode, emptyQty: emptyQty, footerNums: footerNums,
       footerFormulas: footerFormulas, totalRow: totalRow, notes: tpl.notes, extraCols: tpl.extraCols,
       dups: groups.filter(function (g) { return g.n > 1; }).length
     };
@@ -2021,9 +2091,13 @@ length_base[28] = 258;
       var g = gs[k], num = first + k, cells = [];
       cells.push(cellOf(num, cc.code, 'code', g.code));
       if (cc.name) cells.push(cellOf(num, cc.name, 'text', g.name));
-      cells.push(cellOf(num, cols.sap, 'num', g.sap));
-      cells.push(cellOf(num, cols.actual, 'num', g.actual));
-      cells.push(cellOf(num, cols.diff, 'num', g.diff));
+      if (tpl.mode === 'total') {
+        cells.push(cellOf(num, cols.qty, 'num', g.total));
+      } else {
+        cells.push(cellOf(num, cols.sap, 'num', g.sap));
+        cells.push(cellOf(num, cols.actual, 'num', g.actual));
+        cells.push(cellOf(num, cols.diff, 'num', g.diff));
+      }
       cells.sort(function (a, b) { return a.idx - b.idx; });
       var open = src.attrs.replace(/\sr="\d+"/, '').replace(/\sspans="[^"]*"/, '');
       parts.push('<row r="' + num + '"' + open + '>' + cells.map(function (c) { return c.x; }).join('') + '</row>');
@@ -2347,10 +2421,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     mergeUndoMsg: ['دمج المتكرر ({rows} صف)', 'Merged duplicates ({rows} rows)'],
     mergeFilesBtn: ['⇄ دمج ملفات إكسل', '⇄ Merge Excel files'],
     xmTitle: ['⇄ دمج ملفات إكسل', '⇄ Merge Excel files'],
-    xmHint: ['اختار ملف إكسل أو أكتر من جهازك. البرنامج بيدمج الصفوف اللي ليها نفس كود المادة في صف واحد: بيجمع الكمية على SAP والكمية الفعلية، وبيعيد حساب الفرق (الفعلي ناقص SAP). الملف الناتج بياخد شكل أول ملف — العنوان والتاريخ والشفت والهيدر والتوقيعات بتفضل زي ما هي. الملف بيتنزّل على جهازك، ومفيش حاجة بتتبعت لأي مكان.', 'Pick one or more Excel files from your device. Rows with the same material code merge into one row: the SAP and Actual quantities are added up, and Difference is recomputed (Actual minus SAP). The result takes the shape of the first file — title, date/shift, header and signatures stay as they are. The file downloads to your device; nothing is uploaded anywhere.'],
+    xmHint: ['اختار ملف إكسل أو أكتر من جهازك. البرنامج بيدمج الصفوف اللي ليها نفس كود المادة في صف واحد. بيشتغل على الشكلين: لو الملف فيه SAP و Actual بيجمعهم ويعيد حساب الفرق (الفعلي ناقص SAP)، ولو فيه عمود TOTAL بيجمع الكمية عليه. الملف الناتج بياخد شكل أول ملف — العنوان والتاريخ والشفت والهيدر والتوقيعات بتفضل زي ما هي. الملف بيتنزّل على جهازك، ومفيش حاجة بتتبعت لأي مكان.', 'Pick one or more Excel files from your device. Rows with the same material code merge into one row. Both shapes work: with SAP and Actual it adds them up and recomputes Difference (Actual minus SAP); with a TOTAL column it adds that up. The result takes the shape of the first file — title, date/shift, header and signatures stay as they are. The file downloads to your device; nothing is uploaded anywhere.'],
     xmPick: ['اختار ملفات الإكسل', 'Choose the Excel files'],
     xmReading: ['… بنقرا الملفات', '… Reading the files'],
-    xmNoHead: ['مفيش صف هيدر فيه SAP و Actual والفرق. اتأكد إن الملف بنفس شكل ورقة الجرد (Material SAP Code / Actual Quantity / Difference).', 'No header row with SAP, Actual and Difference was found. Make sure the file has the inventory sheet shape (Material SAP Code / Actual Quantity / Difference).'],
+    xmNoHead: ['مفيش صف هيدر معروف. لازم يكون فيه عمود كود المادة (Material) وعمود كمية — يا إما SAP و Actual والفرق، يا إما عمود TOTAL — ومعاهم عمود وصف المادة.', 'No header row was found. The sheet needs a material-code column with a description and a quantity column — either SAP, Actual and Difference, or a single TOTAL.'],
     xmNotXlsx: ['الملف ده مش xlsx. افتحه في Excel واحفظه بصيغة xlsx وجرّب تاني.', 'This file is not xlsx. Save it from Excel as xlsx and try again.'],
     xmBadFile: ['مش عارف أفتح الملف ده. لو محمي بكلمة سر أو مفتوح في Excel، اقفله وجرّب تاني.', "Can't open this file. If it is password-protected or open in Excel, close it and try again."],
     xmFiles: ['الملفات: ', 'Files: '],
@@ -2365,6 +2439,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     xmColSap: ['SAP', 'SAP'],
     xmColAct: ['الفعلي', 'Actual'],
     xmColDiff: ['الفرق', 'Difference'],
+    xmColTotal: ['TOTAL', 'TOTAL'],
+    xmMixed: ['الملف ده شكله مختلف عن أول ملف (واحد SAP/Actual والتاني TOTAL) — ادمجه لوحده في مرة تانية.', 'This file has a different shape from the first one (SAP/Actual vs TOTAL) — merge it on its own.'],
+    xmWarnFooterNums: ['تحت البيانات فيه {n} صف فيه أرقام (زي صف مجموع) — بيتنقل زي ما هو ومش بيتحسب من جديد.', 'Under the data there are {n} row(s) with numbers (a totals row) — carried over as they are, not recalculated.'],
+    xmFidelityTotal: ['الملف الناتج بيحفظ العنوان والهيدر والتوقيعات والألوان والحدود وعرض الأعمدة. اللي بيتغير بس صفوف البيانات، وكل صف بياخد تنسيق أول صف بيانات، وعمود TOTAL بيتكتب رقم محسوب مش معادلة.', 'The result keeps the title, header, signatures, colours, borders and column widths. Only the data rows change, each taking the first data row\'s formatting, and TOTAL is written as a computed number, not a formula.'],
     xmSingles: ['{n} كود ظهر مرة واحدة — بيتنقل زي ما هو', '{n} codes appear once — carried over as they are'],
     xmWarnNotes: ['صفوف نص جوّه منطقة البيانات اتشالت: {n}', 'Text rows inside the data area were dropped: {n}'],
     xmWarnEmpty: ['خلايا كمية فاضية: {n} — اتحسبت صفر', 'Empty quantity cells: {n} — counted as zero'],
@@ -4663,6 +4741,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
   function xmReason(code) {
     if (code === 'nohead') return t('xmNoHead');
     if (code === 'notxlsx') return t('xmNotXlsx');
+    if (code === 'mixed') return t('xmMixed');
     if (code === 'read') return t('cantReadDevice');
     return t('xmBadFile');
   }
@@ -4725,6 +4804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     }
 
     var dups = plan.groups.filter(function (g) { return g.n > 1; });
+    var totalMode = plan.mode === 'total';
     var sum = document.createElement('div'); sum.className = 'small';
     sum.innerHTML =
       t('xmTemplate') + '<b>' + escH(plan.tpl.name) + '</b><br>' +
@@ -4737,15 +4817,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
 
     if (dups.length) {
       var wrap = document.createElement('div'); wrap.className = 'scroll';
-      wrap.innerHTML = '<table><thead><tr><th>' + t('xmColCode') + '</th><th>' + t('xmColName') +
-        '</th><th>' + t('xmColRows') + '</th><th>' + t('xmColSap') + '</th><th>' + t('xmColAct') +
-        '</th><th>' + t('xmColDiff') + '</th></tr></thead><tbody>' +
-        dups.map(function (g) {
-          return '<tr><td><span dir="ltr">' + escH(g.code || '—') + '</span></td><td class="nm">' + escH(g.name || '—') +
-            '</td><td>' + g.n + '</td><td>' + (g.hasSap ? xnum(g.sap) : '—') +
-            '</td><td>' + (g.hasActual ? xnum(g.actual) : '—') + '</td><td><b>' +
-            (g.diff === null ? '—' : xnum(g.diff)) + '</b></td></tr>';
-        }).join('') + '</tbody></table>';
+      var head = totalMode
+        ? '<th>' + t('xmColCode') + '</th><th>' + t('xmColName') + '</th><th>' + t('xmColRows') + '</th><th>' + t('xmColTotal') + '</th>'
+        : '<th>' + t('xmColCode') + '</th><th>' + t('xmColName') + '</th><th>' + t('xmColRows') + '</th><th>' + t('xmColSap') +
+          '</th><th>' + t('xmColAct') + '</th><th>' + t('xmColDiff') + '</th>';
+      var body = dups.map(function (g) {
+        var cells = '<td><span dir="ltr">' + escH(g.code || '—') + '</span></td><td class="nm">' + escH(g.name || '—') +
+          '</td><td>' + g.n + '</td>';
+        if (totalMode) {
+          cells += '<td><b>' + (g.hasTotal ? xnum(g.total) : '—') + '</b></td>';
+        } else {
+          cells += '<td>' + (g.hasSap ? xnum(g.sap) : '—') + '</td><td>' + (g.hasActual ? xnum(g.actual) : '—') +
+            '</td><td><b>' + (g.diff === null ? '—' : xnum(g.diff)) + '</b></td>';
+        }
+        return '<tr>' + cells + '</tr>';
+      }).join('');
+      wrap.innerHTML = '<table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>';
       nodes.push(wrap);
       var single = plan.groups.length - dups.length;
       if (single > 0) {
@@ -4765,6 +4852,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     if (plan.noCode) warns.push(t('xmWarnNoCode', { n: plan.noCode }));
     if (plan.footerFormulas) warns.push(t('xmWarnFooter'));
     if (plan.totalRow) warns.push(t('xmWarnTotal'));
+    if (plan.footerNums) warns.push(t('xmWarnFooterNums', { n: plan.footerNums }));
     if (plan.extraCols) warns.push(t('xmWarnCols', { c: plan.extraCols }));
     if (warns.length) {
       var wb = document.createElement('div'); wb.className = 'xmwarn';
@@ -4778,7 +4866,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XLUpd;
     nodes.push(dl);
 
     var fid = document.createElement('div'); fid.className = 'xmfile';
-    fid.textContent = t('xmFidelity');
+    fid.textContent = t(totalMode ? 'xmFidelityTotal' : 'xmFidelity');
     nodes.push(fid);
 
     showOv(t('xmTitle'), nodes);
